@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/structure.gd" id="1_struct"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(30, 30)
+
+[node name="Structure" type="StaticBody2D" unique_id=865081129]
+script = ExtResource("1_struct")
+
+[node name="Visual" type="Polygon2D" parent="." unique_id=8001000002]
+color = Color(0.6, 0.45, 0.2, 1)
+polygon = PackedVector2Array(-15, -15, 15, -15, 15, 15, -15, 15)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=8001000003]
+shape = SubResource("RectangleShape2D_1")
+
+[node name="HPBarBG" type="ColorRect" parent="." unique_id=8001000004]
+position = Vector2(-14, -22)
+size = Vector2(28, 4)
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="HPBar" type="ColorRect" parent="." unique_id=8001000005]
+position = Vector2(-14, -22)
+size = Vector2(28, 4)
+color = Color(0.0, 0.8, 0.0, 1)
