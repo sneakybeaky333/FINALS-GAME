@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_over.gd" id="1_go"]
+
+[node name="GameOver" type="CanvasLayer" unique_id=1524786444]
+script = ExtResource("1_go")
+visible = false
+
+[node name="Dim" type="ColorRect" parent="." unique_id=25001000001]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.8)
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=25001000002]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -80.0
+offset_right = 160.0
+offset_bottom = 80.0
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="VBox" unique_id=25001000003]
+text = "YOU DIED"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="VBox" unique_id=25001000004]
+text = "Siquijor Island remains cursed."
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="VBox" unique_id=25001000005]
+text = "Press ENTER to try again"
+horizontal_alignment = 1

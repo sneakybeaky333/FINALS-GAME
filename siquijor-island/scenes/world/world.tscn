@@ -1,0 +1,175 @@
+[gd_scene format=3 uid="uid://b8llb4ajx6x0"]
+
+[ext_resource type="Script" uid="uid://q1se2o2df8fn" path="res://scripts/world/world.gd" id="1_world"]
+[ext_resource type="Script" uid="uid://8ys81bqo1s8h" path="res://scripts/world/day_night_manager.gd" id="2_daynightmgr"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/world/resources/resource_node.tscn" id="4_resnode"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" uid="uid://cyhhi1gryx7h2" path="res://scripts/world/building_manager.gd" id="6_buildmgr"]
+[ext_resource type="Script" uid="uid://b6088q1mhpg7r" path="res://scripts/world/wave_spawner.gd" id="7_wave"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="8_lvlup"]
+[ext_resource type="Script" path="res://scripts/world/cave_entrance.gd" id="9_caveentrance"]
+[ext_resource type="Script" path="res://scripts/world/warlock_altar.gd" id="10_waltar"]
+[ext_resource type="Script" path="res://scripts/world/tent.gd" id="11_tent"]
+[ext_resource type="Script" path="res://scripts/world/map_bounds.gd" id="12_bounds"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_ui.tscn" id="13_invui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="14_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="15_pause"]
+
+[node name="World" type="Node2D" unique_id=1065556244]
+script = ExtResource("1_world")
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=-883901887]
+
+[node name="MapBounds" type="Node2D" parent="." unique_id=23001000001]
+script = ExtResource("12_bounds")
+
+[node name="Background" type="Polygon2D" parent="." unique_id=2001000001]
+color = Color(0.18, 0.38, 0.18, 1)
+polygon = PackedVector2Array(-2000, -2000, 2000, -2000, 2000, 2000, -2000, 2000)
+
+[node name="Tent" type="Area2D" parent="." unique_id=2001000005]
+script = ExtResource("11_tent")
+
+[node name="TentVisual" type="Polygon2D" parent="Tent" unique_id=2001000006]
+color = Color(0.8, 0.7, 0.2, 1)
+polygon = PackedVector2Array(-24, 0, 0, -32, 24, 0, 20, 24, -20, 24)
+
+[node name="Label" type="Label" parent="Tent" unique_id=2001000007]
+position = Vector2(-32, -56)
+text = "Tent T0"
+
+[node name="ResourceNodes" type="Node2D" parent="." unique_id=1706032704]
+
+[node name="Tree1" parent="ResourceNodes" unique_id=1706032705 instance=ExtResource("4_resnode")]
+position = Vector2(200, 150)
+
+[node name="Tree2" parent="ResourceNodes" unique_id=1706032706 instance=ExtResource("4_resnode")]
+position = Vector2(-250, 100)
+
+[node name="Tree3" parent="ResourceNodes" unique_id=1706032710 instance=ExtResource("4_resnode")]
+position = Vector2(-400, 200)
+
+[node name="Rock1" parent="ResourceNodes" unique_id=1706032707 instance=ExtResource("4_resnode")]
+position = Vector2(350, -200)
+resource_type = 1
+
+[node name="Rock2" parent="ResourceNodes" unique_id=1706032711 instance=ExtResource("4_resnode")]
+position = Vector2(-350, -300)
+resource_type = 1
+
+[node name="Herb1" parent="ResourceNodes" unique_id=1706032708 instance=ExtResource("4_resnode")]
+position = Vector2(-150, -300)
+resource_type = 2
+
+[node name="Herb2" parent="ResourceNodes" unique_id=1706032712 instance=ExtResource("4_resnode")]
+position = Vector2(300, 400)
+resource_type = 2
+
+[node name="Chest1" parent="ResourceNodes" unique_id=1706032709 instance=ExtResource("4_resnode")]
+position = Vector2(450, 300)
+resource_type = 3
+
+[node name="Metal1" parent="ResourceNodes" unique_id=1706032713 instance=ExtResource("4_resnode")]
+position = Vector2(-500, 100)
+resource_type = 4
+
+[node name="Metal2" parent="ResourceNodes" unique_id=1706032714 instance=ExtResource("4_resnode")]
+position = Vector2(500, -400)
+resource_type = 4
+
+[node name="WarlockAltar" type="Area2D" parent="." unique_id=22001000001]
+position = Vector2(300, 300)
+script = ExtResource("10_waltar")
+
+[node name="WaltarShape" type="CollisionShape2D" parent="WarlockAltar" unique_id=22001000002]
+
+[node name="Visual" type="Polygon2D" parent="WarlockAltar" unique_id=22001000003]
+color = Color(0.5, 0.3, 0.6, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+
+[node name="Label" type="Label" parent="WarlockAltar" unique_id=22001000004]
+position = Vector2(-50, -40)
+text = "WARLOCK ALTAR\nRelics: 0/4"
+
+[node name="CaveEntrances" type="Node2D" parent="." unique_id=17001000000]
+
+[node name="CaveNorth" type="Area2D" parent="CaveEntrances" unique_id=17001000001]
+position = Vector2(0, -700)
+script = ExtResource("9_caveentrance")
+
+[node name="CaveNorthShape" type="CollisionShape2D" parent="CaveEntrances/CaveNorth" unique_id=17001000002]
+
+[node name="CaveNorthVisual" type="Polygon2D" parent="CaveEntrances/CaveNorth" unique_id=17001000003]
+color = Color(0.3, 0.2, 0.4, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+
+[node name="CaveNorthLabel" type="Label" parent="CaveEntrances/CaveNorth" unique_id=17001000004]
+position = Vector2(-24, -40)
+text = "CAVE [N]"
+
+[node name="CaveSouth" type="Area2D" parent="CaveEntrances" unique_id=17001000005]
+position = Vector2(0, 700)
+script = ExtResource("9_caveentrance")
+
+[node name="CaveSouthShape" type="CollisionShape2D" parent="CaveEntrances/CaveSouth" unique_id=17001000006]
+
+[node name="CaveSouthVisual" type="Polygon2D" parent="CaveEntrances/CaveSouth" unique_id=17001000007]
+color = Color(0.3, 0.2, 0.4, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+
+[node name="CaveSouthLabel" type="Label" parent="CaveEntrances/CaveSouth" unique_id=17001000008]
+position = Vector2(-24, -40)
+text = "CAVE [S]"
+
+[node name="CaveEast" type="Area2D" parent="CaveEntrances" unique_id=17001000009]
+position = Vector2(700, 0)
+script = ExtResource("9_caveentrance")
+
+[node name="CaveEastShape" type="CollisionShape2D" parent="CaveEntrances/CaveEast" unique_id=17001000010]
+
+[node name="CaveEastVisual" type="Polygon2D" parent="CaveEntrances/CaveEast" unique_id=17001000011]
+color = Color(0.3, 0.2, 0.4, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+
+[node name="CaveEastLabel" type="Label" parent="CaveEntrances/CaveEast" unique_id=17001000012]
+position = Vector2(-24, -40)
+text = "CAVE [E]"
+
+[node name="CaveWest" type="Area2D" parent="CaveEntrances" unique_id=17001000013]
+position = Vector2(-700, 0)
+script = ExtResource("9_caveentrance")
+
+[node name="CaveWestShape" type="CollisionShape2D" parent="CaveEntrances/CaveWest" unique_id=17001000014]
+
+[node name="CaveWestVisual" type="Polygon2D" parent="CaveEntrances/CaveWest" unique_id=17001000015]
+color = Color(0.3, 0.2, 0.4, 1)
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+
+[node name="CaveWestLabel" type="Label" parent="CaveEntrances/CaveWest" unique_id=17001000016]
+position = Vector2(-24, -40)
+text = "CAVE [W]"
+
+[node name="BuildingManager" type="Node2D" parent="." unique_id=411065409]
+script = ExtResource("6_buildmgr")
+
+[node name="WaveSpawner" type="Node2D" parent="." unique_id=-1883901887]
+script = ExtResource("7_wave")
+
+[node name="DayNightTimer" type="Timer" parent="." unique_id=1552464362]
+wait_time = 120.0
+autostart = true
+script = ExtResource("2_daynightmgr")
+
+[node name="HUD" parent="." unique_id=-1588934591 instance=ExtResource("5_hud")]
+
+[node name="LevelUpScreen" parent="." unique_id=1116098113 instance=ExtResource("8_lvlup")]
+
+[node name="InventoryUI" parent="." unique_id=24001000099 instance=ExtResource("13_invui")]
+
+[node name="GameOver" parent="." unique_id=25001000099 instance=ExtResource("14_gameover")]
+
+[node name="PauseMenu" parent="." unique_id=27001000099 instance=ExtResource("15_pause")]
+
+[node name="Player" parent="." unique_id=1443241940 instance=ExtResource("3_player")]
+position = Vector2(0, 60)
