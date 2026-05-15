@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/resources/resource_node.gd" id="1_resnode"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(32, 32)
+
+[node name="ResourceNode" type="StaticBody2D" unique_id=906807889]
+script = ExtResource("1_resnode")
+
+[node name="Visual" type="Polygon2D" parent="." unique_id=4001000002]
+color = Color(0.4, 0.25, 0.1, 1)
+polygon = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=4001000003]
+shape = SubResource("RectangleShape2D_1")
+
+[node name="Prompt" type="Label" parent="." unique_id=4001000004]
+position = Vector2(-20, -44)
+text = "[E] Gather"
+visible = false
+
+[node name="ProgressBG" type="ColorRect" parent="." unique_id=4001000005]
+position = Vector2(-16, -26)
+size = Vector2(32, 5)
+color = Color(0.2, 0.2, 0.2, 1)
+visible = false
+
+[node name="ProgressBar" type="ColorRect" parent="." unique_id=4001000006]
+position = Vector2(-16, -26)
+size = Vector2(0, 5)
+color = Color(1.0, 0.8, 0.0, 1)
+visible = false
