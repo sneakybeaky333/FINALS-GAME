@@ -46,8 +46,10 @@ func apply(upgrade_id: String, player: Node) -> void:
 			for n in nodes:
 				n.respawn_time *= 0.5
 		"build_radius":
-			var bm: Node = player.get_node("../BuildingManager")
-			bm.expand_radius(100.0)
+			GameState.build_radius_bonus += 100.0
+			var bm := player.get_node_or_null("../BuildingManager")
+			if bm and bm.has_method("sync_radius_from_state"):
+				bm.sync_radius_from_state()
 		"backpack_t2":
 			player.get_node("Inventory").MAX_SLOTS = 10
 		"backpack_t3":

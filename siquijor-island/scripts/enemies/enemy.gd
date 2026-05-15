@@ -1,17 +1,24 @@
 extends CharacterBody2D
 
 const LOOT_PICKUP := preload("res://scenes/world/loot_pickup.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile/projectile.tscn")
+const DEATH_BURST_SCENE := preload("res://scenes/effects/death_burst.tscn")
 const SPEED := 80.0
-const MAX_HP := 40
+const MAX_HP := 20
 const DAMAGE := 10
 const ATTACK_RANGE := 36.0
 const ATTACK_RATE := 1.0
+const SHOOT_RANGE := 240.0
+const SHOOT_RATE := 1.6
+const PROJECTILE_SPEED := 250.0
+const PROJECTILE_DAMAGE := 8
 const XP_VALUE := 20
 
 var hp := MAX_HP
 var _speed_mult := 1.0
 var _state := 0  # 0=chase, 1=attack_wall
 var _attack_timer := 0.0
+var _shoot_timer := randf_range(0.15, 0.85)
 var _target_wall: StaticBody2D = null
 
 @onready var visual: Polygon2D = $Visual
@@ -23,6 +30,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_timer -= delta
+	_shoot_timer -= delta
 	var player := get_tree().get_first_node_in_group("player")
 	if not player:
 		return
@@ -31,6 +39,9 @@ func _physics_process(delta: float) -> void:
 		var dir: Vector2 = (player.global_position - global_position).normalized()
 		velocity = dir * SPEED * _speed_mult
 		move_and_slide()
+		if global_position.distance_to(player.global_position) <= SHOOT_RANGE and _shoot_timer <= 0.0:
+			_fire_projectile(dir)
+			_shoot_timer = SHOOT_RATE + randf_range(-0.15, 0.2)
 		_check_wall_blocking()
 	else:
 		velocity = Vector2.ZERO
@@ -79,6 +90,7 @@ func _update_hp_bar() -> void:
 	hp_bar.color = Color(1.0 - pct, pct, 0.0)
 
 func _die() -> void:
+	_spawn_death_burst(Color(1.0, 0.35, 0.22, 1.0), Color(1.0, 0.92, 0.65, 1.0))
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.get_node("XPManager").add_xp(XP_VALUE)
@@ -99,3 +111,18 @@ func _try_drop_loot() -> void:
 	pickup.amount = 1
 	get_parent().add_child(pickup)
 	pickup.global_position = global_position
+
+func _fire_projectile(dir: Vector2) -> void:
+	var bullet := PROJECTILE_SCENE.instantiate()
+	get_parent().add_child(bullet)
+	bullet.global_position = global_position + dir * 18.0
+	bullet.damage = PROJECTILE_DAMAGE
+	bullet.friendly = false
+	bullet.launch(dir, PROJECTILE_SPEED)
+
+func _spawn_death_burst(primary: Color, accent: Color) -> void:
+	var burst := DEATH_BURST_SCENE.instantiate()
+	burst.primary_color = primary
+	burst.accent_color = accent
+	get_parent().add_child(burst)
+	burst.global_position = global_position

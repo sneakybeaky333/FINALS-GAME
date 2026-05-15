@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cyufmg3yxmrfr"
+path="res://.godot/imported/sphere_bullet.aseprite-793517aeade1e2bceb88b100c1ec8a52.res"
+
+[deps]
+
+source_file="res://Assets_ni_weez/sphere_bullet.aseprite"
+dest_files=["res://.godot/imported/sphere_bullet.aseprite-793517aeade1e2bceb88b100c1ec8a52.res"]
+
+[params]
+

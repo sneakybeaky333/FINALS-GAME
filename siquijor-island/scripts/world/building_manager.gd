@@ -15,6 +15,7 @@ const TYPE_NAMES := ["Fence", "Gate", "Barbed Wire", "Spikes"]
 signal build_mode_changed(active: bool, type_name: String)
 
 func _ready() -> void:
+	build_radius = BASE_RADIUS + GameState.build_radius_bonus
 	_create_ghost()
 
 func _create_ghost() -> void:
@@ -96,3 +97,6 @@ func _get_cost() -> Dictionary:
 
 func expand_radius(amount: float) -> void:
 	build_radius += amount
+
+func sync_radius_from_state() -> void:
+	build_radius = BASE_RADIUS + GameState.build_radius_bonus

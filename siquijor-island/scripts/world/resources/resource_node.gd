@@ -2,6 +2,12 @@ extends StaticBody2D
 
 enum ResourceType { WOOD, ROCK, HERB, CHEST, METAL }
 
+const SPRITE_REGIONS := {
+	ResourceType.WOOD: Rect2(32, 16, 16, 16),
+	ResourceType.ROCK: Rect2(0, 16, 16, 16),
+	ResourceType.HERB: Rect2(16, 16, 16, 16),
+	ResourceType.METAL: Rect2(0, 16, 16, 16),
+}
 const COLORS := {
 	ResourceType.WOOD:  Color(0.4, 0.25, 0.1),
 	ResourceType.ROCK:  Color(0.6, 0.6, 0.6),
@@ -45,8 +51,10 @@ var _respawn_timer := 0.0
 var _hits := 0
 var _in_range := false
 var _reset_timer := 0.0
+var _active_visual: Node2D = null
 
-@onready var visual: Polygon2D = $Visual
+@onready var fallback_visual: Polygon2D = $FallbackVisual
+@onready var sprite_visual: Sprite2D = $SpriteVisual
 @onready var prompt: Label = $Prompt
 @onready var progress_bar_bg: ColorRect = $ProgressBG
 @onready var progress_bar: ColorRect = $ProgressBar
@@ -55,7 +63,7 @@ signal gathered(type: ResourceType, amount: int)
 
 func _ready() -> void:
 	add_to_group("resource_nodes")
-	visual.color = COLORS[resource_type]
+	_configure_visual()
 	progress_bar_bg.visible = false
 	progress_bar.visible = false
 
@@ -65,9 +73,9 @@ func _process(delta: float) -> void:
 		if _respawn_timer <= 0.0:
 			_depleted = false
 			_hits = 0
-			visual.visible = true
-			visual.scale = Vector2.ONE
-			visual.color = COLORS[resource_type]
+			_active_visual.visible = true
+			_active_visual.scale = Vector2.ONE if _active_visual == fallback_visual else Vector2(2, 2)
+			_set_visual_damage_pct(0.0)
 			prompt.visible = false
 			progress_bar_bg.visible = false
 			progress_bar.visible = false
@@ -89,14 +97,20 @@ func _process(delta: float) -> void:
 				_reset_progress()
 
 func _hit() -> void:
+	var player: Node = get_tree().get_first_node_in_group("player")
+	if player:
+		var weapon := player.get_node_or_null("Weapon")
+		if weapon and weapon.has_method("play_tool_action") and resource_type != ResourceType.HERB:
+			weapon.play_tool_action(resource_type, global_position)
 	_hits += 1
 	_reset_timer = RESET_TIME
 	_shake()
 	_spawn_particles()
 	var required: int = HITS_REQUIRED[resource_type]
 	var pct := float(_hits) / float(required)
-	visual.scale = Vector2.ONE * (1.0 - pct * 0.25)
-	visual.color = COLORS[resource_type].lerp(DAMAGED_COLORS[resource_type], pct)
+	var base_scale := Vector2.ONE if _active_visual == fallback_visual else Vector2(2, 2)
+	_active_visual.scale = base_scale * (1.0 - pct * 0.12)
+	_set_visual_damage_pct(pct)
 	if required > 1:
 		progress_bar_bg.visible = true
 		progress_bar.visible = true
@@ -105,23 +119,23 @@ func _hit() -> void:
 		gathered.emit(resource_type, GATHER_AMOUNTS[resource_type])
 		_depleted = true
 		_respawn_timer = respawn_time
-		visual.visible = false
+		_active_visual.visible = false
 		prompt.visible = false
 		progress_bar_bg.visible = false
 		progress_bar.visible = false
 
 func _reset_progress() -> void:
 	_hits = 0
-	visual.scale = Vector2.ONE
-	visual.color = COLORS[resource_type]
+	_active_visual.scale = Vector2.ONE if _active_visual == fallback_visual else Vector2(2, 2)
+	_set_visual_damage_pct(0.0)
 	progress_bar_bg.visible = false
 	progress_bar.visible = false
 
 func _shake() -> void:
 	var tween := create_tween()
-	tween.tween_property(visual, "position",
+	tween.tween_property(_active_visual, "position",
 		Vector2(randf_range(-4, 4), randf_range(-4, 4)), 0.05)
-	tween.tween_property(visual, "position", Vector2.ZERO, 0.05)
+	tween.tween_property(_active_visual, "position", Vector2.ZERO, 0.05)
 
 func _spawn_particles() -> void:
 	var color: Color = COLORS[resource_type]
@@ -140,3 +154,25 @@ func _spawn_particles() -> void:
 			global_position + dir * randf_range(20, 50), 0.4)
 		tween.tween_property(p, "modulate:a", 0.0, 0.4)
 		tween.chain().tween_callback(p.queue_free)
+
+func _configure_visual() -> void:
+	if SPRITE_REGIONS.has(resource_type):
+		sprite_visual.visible = true
+		fallback_visual.visible = false
+		sprite_visual.region_rect = SPRITE_REGIONS[resource_type]
+		_active_visual = sprite_visual
+	else:
+		sprite_visual.visible = false
+		fallback_visual.visible = true
+		fallback_visual.color = COLORS[resource_type]
+		_active_visual = fallback_visual
+	_set_visual_damage_pct(0.0)
+
+func _set_visual_damage_pct(pct: float) -> void:
+	if _active_visual == sprite_visual:
+		var base := Color.WHITE
+		if resource_type == ResourceType.METAL:
+			base = Color(0.8, 0.9, 1.0)
+		sprite_visual.modulate = base.lerp(Color.WHITE, pct * 0.4)
+	else:
+		fallback_visual.color = COLORS[resource_type].lerp(DAMAGED_COLORS[resource_type], pct)

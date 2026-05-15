@@ -1,5 +1,7 @@
 extends Node2D
 
+const FLYING_PICKUP_SCENE := preload("res://scenes/effects/flying_pickup.tscn")
+
 @onready var day_night_timer: Timer = $DayNightTimer
 @onready var player: CharacterBody2D = $Player
 @onready var resource_nodes: Node2D = $ResourceNodes
@@ -15,6 +17,7 @@ const TENT_CLEAR_RADIUS := 150.0
 
 var _night_count := 0
 var _warlock_active := false
+var _phase2_transition_started := false
 
 func _ready() -> void:
 	if GameState.level > 1:
@@ -28,7 +31,7 @@ func _ready() -> void:
 	hud.connect_day_night(day_night_timer)
 	hud.connect_build_manager(building_manager)
 	for node in resource_nodes.get_children():
-		node.gathered.connect(_on_resource_gathered)
+		node.gathered.connect(_on_resource_gathered.bind(node))
 	wave_spawner.wave_cleared.connect(_on_wave_cleared)
 	player.get_node("XPManager").leveled_up.connect(_on_leveled_up)
 
@@ -72,7 +75,13 @@ func _spawn_warlock_p1() -> void:
 	boss.phase1_defeated.connect(_on_warlock_p1_defeated)
 
 func _on_warlock_p1_defeated() -> void:
+	if _phase2_transition_started:
+		return
+	_phase2_transition_started = true
 	GameState.save_player(player)
+	call_deferred("_enter_warlock_arena")
+
+func _enter_warlock_arena() -> void:
 	get_tree().change_scene_to_file("res://scenes/warlock/arena.tscn")
 
 func activate_warlock() -> void:
@@ -91,13 +100,21 @@ func _on_leveled_up(level: int) -> void:
 	level_up_screen.show_choices(choices, upgrade_mgr)
 	hud.show_level(level)
 
-func _on_resource_gathered(type: int, amount: int) -> void:
+func _on_resource_gathered(type: int, amount: int, source_node: Node2D) -> void:
 	if type == 3:
-		_open_chest()
+		_open_chest(source_node.global_position)
 		return
-	player.get_node("Inventory").add_item(_type_to_string(type), amount)
+	var item_type := _type_to_string(type)
+	var added: int = player.get_node("Inventory").add_item(item_type, amount)
+	if added > 0:
+		_spawn_collect_fly(
+			GameState.make_item_texture(item_type),
+			source_node.global_position,
+			min(added, 3),
+			Vector2(1.45, 1.45)
+		)
 
-func _open_chest() -> void:
+func _open_chest(source_position: Vector2) -> void:
 	if randf() < 0.25:
 		# Buff - show upgrade cards
 		hud.show_warning("A mysterious power emanates from the chest!")
@@ -119,6 +136,7 @@ func _open_chest() -> void:
 			var added: int = inv.add_item(entry[0], entry[1])
 			if added > 0:
 				dropped.append("%dx %s" % [added, entry[0]])
+				_spawn_collect_fly(GameState.make_item_texture(entry[0]), source_position, min(added, 3), Vector2(1.35, 1.35))
 		if dropped.size() > 0:
 			hud.show_warning("Chest: " + ", ".join(dropped))
 
@@ -130,3 +148,18 @@ func _type_to_string(type: int) -> String:
 		3: return "chest"
 		4: return "metal"
 	return "unknown"
+
+func _spawn_collect_fly(texture: Texture2D, source_position: Vector2, count: int, icon_scale: Vector2) -> void:
+	if texture == null or not is_instance_valid(player):
+		return
+	for i in count:
+		var fly := FLYING_PICKUP_SCENE.instantiate()
+		add_child(fly)
+		fly.setup(
+			texture,
+			source_position + Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0)),
+			player,
+			icon_scale,
+			Color.WHITE,
+			float(i) * 0.04
+		)
