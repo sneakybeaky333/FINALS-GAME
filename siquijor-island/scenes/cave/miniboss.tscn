@@ -6,6 +6,7 @@
 size = Vector2(36, 36)
 
 [node name="Miniboss" type="CharacterBody2D" unique_id=1014366014]
+collision_mask = 3
 script = ExtResource("1_miniboss")
 
 [node name="Visual" type="Polygon2D" parent="." unique_id=15001000002]

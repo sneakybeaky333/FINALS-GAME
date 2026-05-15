@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://b80xtp7m0scrr"
+path="res://.godot/imported/grabbable.aseprite-1ec70c5c33c31c024d5862d4e0789461.res"
+
+[deps]
+
+source_file="res://Assets_ni_weez/grabbable.aseprite"
+dest_files=["res://.godot/imported/grabbable.aseprite-1ec70c5c33c31c024d5862d4e0789461.res"]
+
+[params]
+

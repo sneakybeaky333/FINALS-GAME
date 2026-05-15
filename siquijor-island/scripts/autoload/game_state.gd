@@ -18,8 +18,13 @@ var relics := 0
 var inventory_max_slots := 15
 var inventory_max_stack := 64
 var hp_debuff := false
-var caves_cleared: Array[int] = []
+var build_radius_bonus := 0.0
+var current_cave_id := ""
+var caves_cleared: Array[String] = []
 var return_scene := "res://scenes/world/world.tscn"
+
+const TOOLS_TEXTURE := preload("res://assets/imported/Tools.png")
+const RELICS_TEXTURE := preload("res://assets/imported/relics_sprites.png")
 
 func save_player(player: CharacterBody2D) -> void:
 	player_hp = player.hp
@@ -72,3 +77,122 @@ func clear_hp_debuff() -> void:
 	if hp_debuff:
 		hp_debuff = false
 		player_max_hp = int(player_max_hp / 0.85)
+
+func reset_run() -> void:
+	relics = 0
+	level = 1
+	xp = 0
+	xp_to_next = 100
+	night_count = 0
+	days_survived = 1
+	hp_debuff = false
+	inventory = {}
+	build_radius_bonus = 0.0
+	caves_cleared.clear()
+	current_cave_id = ""
+
+func normalize_cave_id(cave_id: String) -> String:
+	match cave_id.to_lower():
+		"north", "east", "south", "west":
+			return cave_id.to_lower()
+		_:
+			return "north"
+
+func has_cleared_cave(cave_id: String) -> bool:
+	return caves_cleared.has(normalize_cave_id(cave_id))
+
+func mark_cave_cleared(cave_id: String) -> bool:
+	var normalized := normalize_cave_id(cave_id)
+	if has_cleared_cave(normalized):
+		return false
+	caves_cleared.append(normalized)
+	relics = caves_cleared.size()
+	return true
+
+func clear_cave_context() -> void:
+	current_cave_id = ""
+
+func cave_display_name(cave_id: String) -> String:
+	match normalize_cave_id(cave_id):
+		"north":
+			return "Frost"
+		"east":
+			return "Arcane"
+		"south":
+			return "Inferno"
+		"west":
+			return "Jungle"
+		_:
+			return "Relic"
+
+func cave_short_code(cave_id: String) -> String:
+	match normalize_cave_id(cave_id):
+		"north":
+			return "N"
+		"east":
+			return "E"
+		"south":
+			return "S"
+		"west":
+			return "W"
+		_:
+			return "?"
+
+func cave_theme_color(cave_id: String) -> Color:
+	match normalize_cave_id(cave_id):
+		"north":
+			return Color(0.45, 0.72, 1.0, 1.0)
+		"east":
+			return Color(0.66, 0.42, 1.0, 1.0)
+		"south":
+			return Color(1.0, 0.4, 0.34, 1.0)
+		"west":
+			return Color(0.45, 0.95, 0.35, 1.0)
+		_:
+			return Color(0.9, 0.9, 0.9, 1.0)
+
+func relic_region_for_cave(cave_id: String) -> Rect2:
+	match normalize_cave_id(cave_id):
+		"north":
+			return Rect2(64, 0, 16, 16)
+		"east":
+			return Rect2(48, 0, 16, 16)
+		"south":
+			return Rect2(32, 0, 16, 16)
+		"west":
+			return Rect2(0, 0, 16, 16)
+		_:
+			return Rect2(16, 0, 16, 16)
+
+func yellow_relic_region() -> Rect2:
+	return Rect2(16, 0, 16, 16)
+
+func make_relic_texture(cave_id: String) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = RELICS_TEXTURE
+	atlas.region = relic_region_for_cave(cave_id)
+	return atlas
+
+func make_yellow_relic_texture() -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = RELICS_TEXTURE
+	atlas.region = yellow_relic_region()
+	return atlas
+
+func make_item_texture(item_type: String) -> Texture2D:
+	var region := Rect2()
+	match item_type:
+		"wood":
+			region = Rect2(32, 16, 16, 16)
+		"rock":
+			region = Rect2(0, 16, 16, 16)
+		"herb":
+			region = Rect2(16, 16, 16, 16)
+		"metal":
+			region = Rect2(0, 16, 16, 16)
+		_:
+			return null
+	var atlas := AtlasTexture.new()
+	atlas.atlas = TOOLS_TEXTURE
+	atlas.region = region
+	return atlas

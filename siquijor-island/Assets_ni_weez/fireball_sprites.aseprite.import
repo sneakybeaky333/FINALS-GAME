@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ba8knxslqrf37"
+path="res://.godot/imported/fireball_sprites.aseprite-728cfa84966d6609c10217b082091788.res"
+
+[deps]
+
+source_file="res://Assets_ni_weez/fireball_sprites.aseprite"
+dest_files=["res://.godot/imported/fireball_sprites.aseprite-728cfa84966d6609c10217b082091788.res"]
+
+[params]
+

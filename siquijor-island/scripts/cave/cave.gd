@@ -1,9 +1,22 @@
 extends Node2D
 
 const MINIBOSS_SCENE := preload("res://scenes/cave/miniboss.tscn")
+const RELIC_SENTRY_SCENE := preload("res://scenes/cave/relic_sentry.tscn")
+const FLYING_PICKUP_SCENE := preload("res://scenes/effects/flying_pickup.tscn")
+const ARENA_CLAMP_RECT := Rect2(-540.0, -380.0, 1080.0, 760.0)
+const GUARDIAN_OFFSETS := [
+	Vector2(-250, -170),
+	Vector2(250, -170),
+	Vector2(-260, 120),
+	Vector2(260, 120),
+]
 
 @onready var player: CharacterBody2D = $Player
+@onready var background: Polygon2D = $Background
 @onready var altar: Area2D = $Altar
+@onready var altar_visual: Polygon2D = $Altar/AltarVisual
+@onready var relic_visual: Sprite2D = $Altar/RelicVisual
+@onready var altar_label: Label = $Altar/AltarLabel
 @onready var exit_area: Area2D = $ExitArea
 @onready var exit_visual: Polygon2D = $ExitArea/Visual
 @onready var entrance_door: Polygon2D = $EntranceDoor
@@ -13,8 +26,15 @@ const MINIBOSS_SCENE := preload("res://scenes/cave/miniboss.tscn")
 
 var _miniboss_spawned := false
 var _miniboss_defeated := false
+var _guardians_remaining := 0
+var _reward_sequence_started := false
+var _exit_unlocked := false
+var _current_cave_id := "north"
+var _relic_float_tween: Tween = null
 
 func _ready() -> void:
+	_current_cave_id = GameState.normalize_cave_id(GameState.current_cave_id)
+	GameState.current_cave_id = _current_cave_id
 	GameState.load_player(player)
 	hud.connect_build_manager(null)
 	exit_area.body_entered.connect(_on_exit_entered)
@@ -25,20 +45,58 @@ func _ready() -> void:
 	# Lock entrance door visually
 	entrance_door.color = Color(0.5, 0.1, 0.1)
 	entrance_label.text = "Locked"
+	_apply_cave_theme()
+	_setup_altar_relic()
+
+func _physics_process(_delta: float) -> void:
+	var pos := player.global_position
+	player.global_position = Vector2(
+		clampf(pos.x, ARENA_CLAMP_RECT.position.x, ARENA_CLAMP_RECT.end.x),
+		clampf(pos.y, ARENA_CLAMP_RECT.position.y, ARENA_CLAMP_RECT.end.y)
+	)
 
 func _on_altar_entered(body: Node) -> void:
 	if not body.is_in_group("player") or _miniboss_spawned:
 		return
 	_miniboss_spawned = true
 	altar.monitoring = false
+	entrance_door.color = GameState.cave_theme_color(_current_cave_id).darkened(0.25)
+	entrance_label.text = "Survive the shrine!"
 	var boss := MINIBOSS_SCENE.instantiate()
 	add_child(boss)
 	boss.global_position = Vector2(0, -150)
+	boss.setup_profile(_current_cave_id, ARENA_CLAMP_RECT)
 	boss.defeated.connect(_on_boss_defeated)
+	_spawn_guardians()
 
 func _on_boss_defeated() -> void:
 	_miniboss_defeated = true
-	GameState.relics += 1
+	if _guardians_remaining > 0:
+		entrance_label.text = "Guardians remain!"
+		exit_visual.color = Color(0.6, 0.3, 0.3)
+		return
+	_start_reward_sequence()
+
+func _spawn_guardians() -> void:
+	for i in GUARDIAN_OFFSETS.size():
+		var offset: Vector2 = GUARDIAN_OFFSETS[i]
+		var guardian := RELIC_SENTRY_SCENE.instantiate()
+		add_child(guardian)
+		guardian.global_position = altar.global_position + offset
+		guardian.setup_profile(_current_cave_id, i, ARENA_CLAMP_RECT, altar.global_position)
+		guardian.defeated.connect(_on_guardian_defeated)
+		_guardians_remaining += 1
+
+func _on_guardian_defeated() -> void:
+	_guardians_remaining = max(0, _guardians_remaining - 1)
+	if _guardians_remaining == 0:
+		if _miniboss_defeated:
+			_start_reward_sequence()
+		else:
+			entrance_label.text = "Boss still alive!"
+
+func _unlock_exit() -> void:
+	_exit_unlocked = true
 	exit_area.monitoring = true
 	exit_visual.color = Color(0.3, 1.0, 0.5)
 	entrance_door.color = Color(0.3, 1.0, 0.5)
@@ -46,9 +104,10 @@ func _on_boss_defeated() -> void:
 	player.get_node("XPManager").add_xp(player.get_node("XPManager")._xp_to_next)
 
 func _on_exit_entered(body: Node) -> void:
-	if not body.is_in_group("player") or not _miniboss_defeated:
+	if not body.is_in_group("player") or not _exit_unlocked:
 		return
 	GameState.save_player(player)
+	GameState.clear_cave_context()
 	get_tree().change_scene_to_file(GameState.return_scene)
 
 func _on_leveled_up(_level: int) -> void:
@@ -60,4 +119,64 @@ func _on_player_died() -> void:
 	GameState.drop_half_inventory()
 	GameState.apply_hp_debuff()
 	GameState.save_player(player)
+	GameState.clear_cave_context()
 	get_tree().change_scene_to_file(GameState.return_scene)
+
+func _start_reward_sequence() -> void:
+	if _reward_sequence_started:
+		return
+	_reward_sequence_started = true
+	var granted_new := GameState.mark_cave_cleared(_current_cave_id)
+	if granted_new:
+		_show_relic_reward()
+		await get_tree().create_timer(0.95).timeout
+	_unlock_exit()
+
+func _apply_cave_theme() -> void:
+	var theme := GameState.cave_theme_color(_current_cave_id)
+	background.color = theme.darkened(0.82)
+	altar_visual.color = theme.darkened(0.1)
+	altar_label.text = "%s RELIC ALTAR" % GameState.cave_display_name(_current_cave_id).to_upper()
+
+func _setup_altar_relic() -> void:
+	relic_visual.texture = GameState.make_relic_texture(_current_cave_id)
+	relic_visual.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	relic_visual.scale = Vector2(3.0, 3.0)
+	relic_visual.position = Vector2(0, -14)
+	relic_visual.visible = true
+	relic_visual.modulate = Color.WHITE if not GameState.has_cleared_cave(_current_cave_id) else Color(1, 1, 1, 0.45)
+	if _relic_float_tween:
+		_relic_float_tween.kill()
+	_relic_float_tween = create_tween()
+	_relic_float_tween.set_loops()
+	_relic_float_tween.tween_property(relic_visual, "position", Vector2(0, -22), 0.65)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_relic_float_tween.tween_property(relic_visual, "position", Vector2(0, -14), 0.65)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+func _show_relic_reward() -> void:
+	var title := Label.new()
+	title.text = "%s RELIC CLAIMED!" % GameState.cave_display_name(_current_cave_id).to_upper()
+	title.position = altar.global_position + Vector2(-88, -92)
+	title.modulate = GameState.cave_theme_color(_current_cave_id)
+	add_child(title)
+	var title_tween := create_tween()
+	title_tween.set_parallel(true)
+	title_tween.tween_property(title, "position", altar.global_position + Vector2(-88, -120), 0.45)
+	title_tween.tween_property(title, "modulate:a", 0.0, 0.3).set_delay(0.55)
+	title_tween.chain().tween_callback(title.queue_free)
+
+	if _relic_float_tween:
+		_relic_float_tween.kill()
+	relic_visual.visible = false
+
+	var fly := FLYING_PICKUP_SCENE.instantiate()
+	add_child(fly)
+	fly.setup(
+		GameState.make_relic_texture(_current_cave_id),
+		relic_visual.global_position,
+		player,
+		Vector2(2.9, 2.9),
+		Color.WHITE,
+		0.05
+	)

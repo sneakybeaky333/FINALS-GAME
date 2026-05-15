@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/resources/resource_node.gd" id="1_resnode"]
+[ext_resource type="Texture2D" path="res://assets/imported/Tools.png" id="2_tools"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(32, 32)
@@ -8,9 +9,17 @@ size = Vector2(32, 32)
 [node name="ResourceNode" type="StaticBody2D" unique_id=906807889]
 script = ExtResource("1_resnode")
 
-[node name="Visual" type="Polygon2D" parent="." unique_id=4001000002]
+[node name="FallbackVisual" type="Polygon2D" parent="." unique_id=4001000002]
 color = Color(0.4, 0.25, 0.1, 1)
 polygon = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+
+[node name="SpriteVisual" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_tools")
+texture_filter = 1
+region_enabled = true
+region_rect = Rect2(32, 16, 16, 16)
+visible = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=4001000003]
 shape = SubResource("RectangleShape2D_1")
