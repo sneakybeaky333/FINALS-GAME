@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1_invui"]
+
+[node name="InventoryUI" type="CanvasLayer" unique_id=187202163]
+script = ExtResource("1_invui")
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=24001000001]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -180.0
+offset_right = 240.0
+offset_bottom = 180.0
+
+[node name="VBox" type="VBoxContainer" parent="Panel" unique_id=24001000002]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/VBox" unique_id=24001000003]
+text = "Backpack  [0/5]"
+horizontal_alignment = 1
+
+[node name="Slots" type="GridContainer" parent="Panel/VBox" unique_id=24001000004]
+columns = 5
+
+[node name="Hint" type="Label" parent="Panel/VBox" unique_id=24001000005]
+text = "[I] Close   [F] Bandage (2 herb)"
+horizontal_alignment = 1
