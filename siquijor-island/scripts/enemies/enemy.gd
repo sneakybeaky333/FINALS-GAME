@@ -3,6 +3,7 @@ extends CharacterBody2D
 const LOOT_PICKUP := preload("res://scenes/world/loot_pickup.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile/projectile.tscn")
 const DEATH_BURST_SCENE := preload("res://scenes/effects/death_burst.tscn")
+const DEATH_SFX := preload("res://assets/sfx/enemies/normal enemies death.wav")
 const SPEED := 80.0
 const MAX_HP := 20
 const DAMAGE := 10
@@ -91,6 +92,7 @@ func _update_hp_bar() -> void:
 
 func _die() -> void:
 	_spawn_death_burst(Color(1.0, 0.35, 0.22, 1.0), Color(1.0, 0.92, 0.65, 1.0))
+	_play_death_sfx()
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.get_node("XPManager").add_xp(XP_VALUE)
@@ -126,3 +128,15 @@ func _spawn_death_burst(primary: Color, accent: Color) -> void:
 	burst.accent_color = accent
 	get_parent().add_child(burst)
 	burst.global_position = global_position
+
+func _play_death_sfx() -> void:
+	if DEATH_SFX == null:
+		return
+	var sfx := AudioStreamPlayer2D.new()
+	sfx.stream = DEATH_SFX
+	sfx.volume_db = -7.0
+	sfx.max_distance = 650.0
+	get_parent().add_child(sfx)
+	sfx.global_position = global_position
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()

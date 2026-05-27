@@ -1,0 +1,47 @@
+{ "frames": [
+   {
+    "filename": "ranger_mc 0.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 320, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 64 },
+    "sourceSize": { "w": 320, "h": 64 },
+    "duration": 100
+   },
+   {
+    "filename": "ranger_mc 1.aseprite",
+    "frame": { "x": 320, "y": 0, "w": 320, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 64 },
+    "sourceSize": { "w": 320, "h": 64 },
+    "duration": 100
+   },
+   {
+    "filename": "ranger_mc 2.aseprite",
+    "frame": { "x": 640, "y": 0, "w": 320, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 64 },
+    "sourceSize": { "w": 320, "h": 64 },
+    "duration": 100
+   },
+   {
+    "filename": "ranger_mc 3.aseprite",
+    "frame": { "x": 960, "y": 0, "w": 320, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 320, "h": 64 },
+    "sourceSize": { "w": 320, "h": 64 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.7-x64",
+  "image": "ranger_mc.png",
+  "format": "RGBA8888",
+  "size": { "w": 1280, "h": 64 },
+  "scale": "1"
+ }
+}

@@ -22,11 +22,14 @@ var build_radius_bonus := 0.0
 var current_cave_id := ""
 var caves_cleared: Array[String] = []
 var return_scene := "res://scenes/world/world.tscn"
+var has_saved_player := false
+var resource_positions := {}
 
 const TOOLS_TEXTURE := preload("res://assets/imported/Tools.png")
 const RELICS_TEXTURE := preload("res://assets/imported/relics_sprites.png")
 
 func save_player(player: CharacterBody2D) -> void:
+	has_saved_player = true
 	player_hp = player.hp
 	player_max_hp = player.MAX_HP
 	player_speed = player.SPEED
@@ -79,17 +82,29 @@ func clear_hp_debuff() -> void:
 		player_max_hp = int(player_max_hp / 0.85)
 
 func reset_run() -> void:
+	has_saved_player = false
+	player_hp = 100
+	player_max_hp = 100
+	player_speed = 200.0
+	player_damage_reduction = 0.0
 	relics = 0
 	level = 1
 	xp = 0
 	xp_to_next = 100
+	weapon_damage = 10
+	weapon_fire_rate = 0.3
+	weapon_extra_projectiles = 0
 	night_count = 0
 	days_survived = 1
 	hp_debuff = false
 	inventory = {}
+	inventory_max_slots = 5
+	inventory_max_stack = 64
 	build_radius_bonus = 0.0
+	resource_positions.clear()
 	caves_cleared.clear()
 	current_cave_id = ""
+	return_scene = "res://scenes/world/world.tscn"
 
 func normalize_cave_id(cave_id: String) -> String:
 	match cave_id.to_lower():

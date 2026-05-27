@@ -1,7 +1,5 @@
 extends Node
 
-signal upgrades_ready(choices: Array)
-
 const UPGRADES := [
 	{ "id": "extra_projectile",  "category": "Offense",  "name": "Extra Shot",        "desc": "Fire one additional projectile." },
 	{ "id": "damage_up",         "category": "Offense",  "name": "Sharp Rounds",      "desc": "+25% bullet damage." },
@@ -11,8 +9,8 @@ const UPGRADES := [
 	{ "id": "damage_reduction",  "category": "Defense",  "name": "Thick Skin",        "desc": "Take 20% less damage." },
 	{ "id": "gather_speed",      "category": "Utility",  "name": "Nimble Hands",      "desc": "Gathering respawns 50% faster." },
 	{ "id": "build_radius",      "category": "Utility",  "name": "Expand Territory",  "desc": "+100 build radius." },
-	{ "id": "backpack_t2",       "category": "Utility",  "name": "Backpack T2",       "desc": "Inventory: 5 → 10 slots." },
-	{ "id": "backpack_t3",       "category": "Utility",  "name": "Backpack T3",       "desc": "Inventory: 10 → 25 slots." },
+	{ "id": "backpack_t2",       "category": "Utility",  "name": "Backpack T2",       "desc": "Inventory: 5 -> 10 slots." },
+	{ "id": "backpack_t3",       "category": "Utility",  "name": "Backpack T3",       "desc": "Inventory: 10 -> 25 slots." },
 ]
 
 var _applied: Array[String] = []
@@ -25,7 +23,6 @@ func roll_choices() -> Array:
 func apply(upgrade_id: String, player: Node) -> void:
 	_applied.append(upgrade_id)
 	var weapon := player.get_node("Weapon")
-	var xp_mgr := player.get_node("XPManager")
 	match upgrade_id:
 		"extra_projectile":
 			weapon.extra_projectiles += 1

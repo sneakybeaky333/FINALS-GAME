@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile/projectile.tscn")
 const DEATH_BURST_SCENE := preload("res://scenes/effects/death_burst.tscn")
+const DEATH_SFX := preload("res://assets/sfx/enemies/cave enemies death.wav")
 const SPEED := 60.0
 const MAX_HP := 140
 const DAMAGE := 20
@@ -18,6 +19,7 @@ var arena_rect := Rect2(-540.0, -380.0, 1080.0, 760.0)
 var _pattern_phase := 0.0
 var _sweep_phase := 0
 var _orbit_sign := 1.0
+var _dead := false
 
 signal defeated
 
@@ -49,28 +51,41 @@ func _physics_process(delta: float) -> void:
 			_attack_timer = ATTACK_RATE
 
 func take_damage(amount: int) -> void:
+	if _dead:
+		return
 	hp -= amount
 	if hp <= 0:
+		_dead = true
 		_spawn_death_burst()
+		_play_death_sfx()
 		defeated.emit()
-		queue_free()
+		call_deferred("queue_free")
 		return
 	visual.color = Color(1, 0.6, 0.1)
-	await get_tree().create_timer(0.1).timeout
-	if is_instance_valid(self):
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.create_timer(0.1).timeout
+	if _is_active():
 		_apply_profile_visuals()
 
 func _start_aimed_loop() -> void:
-	while is_instance_valid(self):
-		await get_tree().create_timer(_primary_rate()).timeout
-		if not is_instance_valid(self):
+	while _is_active():
+		var tree := get_tree()
+		if tree == null:
+			return
+		await tree.create_timer(_primary_rate()).timeout
+		if not _is_active():
 			return
 		_fire_primary_pattern()
 
 func _start_burst_loop() -> void:
-	while is_instance_valid(self):
-		await get_tree().create_timer(_secondary_rate()).timeout
-		if not is_instance_valid(self):
+	while _is_active():
+		var tree := get_tree()
+		if tree == null:
+			return
+		await tree.create_timer(_secondary_rate()).timeout
+		if not _is_active():
 			return
 		_fire_secondary_pattern()
 
@@ -129,6 +144,8 @@ func _fire_secondary_pattern() -> void:
 			_fire_bloom_ring()
 
 func _fire_aimed_fan(count: int, spread: float, orb_damage: int, speed: float) -> void:
+	if not _is_active():
+		return
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if not player:
 		return
@@ -141,6 +158,8 @@ func _fire_aimed_fan(count: int, spread: float, orb_damage: int, speed: float) -
 	_restore_visual_flash()
 
 func _fire_falling_lanes() -> void:
+	if not _is_active():
+		return
 	visual.color = GameState.cave_theme_color(cave_profile).lightened(0.4)
 	var lanes := 8
 	var safe_start := randi_range(1, 5)
@@ -154,6 +173,8 @@ func _fire_falling_lanes() -> void:
 	_restore_visual_flash()
 
 func _fire_spiral_volley() -> void:
+	if not _is_active():
+		return
 	visual.color = GameState.cave_theme_color(cave_profile).lightened(0.4)
 	var count := 12
 	for i in count:
@@ -163,6 +184,8 @@ func _fire_spiral_volley() -> void:
 	_restore_visual_flash()
 
 func _fire_side_sweeps() -> void:
+	if not _is_active():
+		return
 	visual.color = GameState.cave_theme_color(cave_profile).lightened(0.3)
 	var lane_sets := [
 		[-240.0, -60.0, 120.0],
@@ -178,6 +201,8 @@ func _fire_side_sweeps() -> void:
 	_restore_visual_flash()
 
 func _fire_bloom_ring() -> void:
+	if not _is_active():
+		return
 	visual.color = GameState.cave_theme_color(cave_profile).lightened(0.35)
 	var count := 8
 	for i in count:
@@ -187,15 +212,20 @@ func _fire_bloom_ring() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player:
 		var target: Vector2 = player.global_position
-		var timer := get_tree().create_timer(0.35)
+		var tree := get_tree()
+		if tree == null:
+			return
+		var timer := tree.create_timer(0.35)
 		timer.timeout.connect(func() -> void:
-			if not is_instance_valid(self):
+			if not _is_active():
 				return
 			_fire_edge_cross(target)
 		)
 	_restore_visual_flash()
 
 func _fire_cross_snipes() -> void:
+	if not _is_active():
+		return
 	visual.color = GameState.cave_theme_color(cave_profile).lightened(0.3)
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if not player:
@@ -204,6 +234,8 @@ func _fire_cross_snipes() -> void:
 	_restore_visual_flash()
 
 func _fire_edge_cross(target: Vector2) -> void:
+	if not _is_active():
+		return
 	var spawns := [
 		Vector2(target.x, arena_rect.position.y - 14.0),
 		Vector2(target.x, arena_rect.end.y + 14.0),
@@ -214,6 +246,8 @@ func _fire_edge_cross(target: Vector2) -> void:
 		_spawn_orb_from(spawn, (target - spawn).normalized(), 10, 235.0)
 
 func _spawn_orb(dir: Vector2, orb_damage: int, speed: float) -> void:
+	if not _is_active() or get_parent() == null:
+		return
 	var bullet := PROJECTILE_SCENE.instantiate()
 	get_parent().add_child(bullet)
 	bullet.global_position = global_position + dir * 20.0
@@ -222,6 +256,8 @@ func _spawn_orb(dir: Vector2, orb_damage: int, speed: float) -> void:
 	bullet.launch(dir, speed)
 
 func _spawn_orb_from(spawn_position: Vector2, dir: Vector2, orb_damage: int, speed: float) -> void:
+	if not _is_active() or get_parent() == null:
+		return
 	var bullet := PROJECTILE_SCENE.instantiate()
 	get_parent().add_child(bullet)
 	bullet.global_position = spawn_position
@@ -230,16 +266,33 @@ func _spawn_orb_from(spawn_position: Vector2, dir: Vector2, orb_damage: int, spe
 	bullet.launch(dir, speed)
 
 func _restore_visual_flash() -> void:
-	await get_tree().create_timer(0.12).timeout
-	if is_instance_valid(self):
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.create_timer(0.12).timeout
+	if _is_active():
 		_apply_profile_visuals()
 
 func _spawn_death_burst() -> void:
+	if get_parent() == null:
+		return
 	var burst := DEATH_BURST_SCENE.instantiate()
 	burst.primary_color = Color(0.9, 0.35, 1.0, 1.0)
 	burst.accent_color = Color(1.0, 0.95, 1.0, 1.0)
 	get_parent().add_child(burst)
 	burst.global_position = global_position
+
+func _play_death_sfx() -> void:
+	if DEATH_SFX == null or get_parent() == null:
+		return
+	var sfx := AudioStreamPlayer2D.new()
+	sfx.stream = DEATH_SFX
+	sfx.volume_db = -7.0
+	sfx.max_distance = 700.0
+	get_parent().add_child(sfx)
+	sfx.global_position = global_position
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 func _apply_profile_visuals() -> void:
 	visual.color = GameState.cave_theme_color(cave_profile).darkened(0.15)
@@ -257,3 +310,6 @@ func _movement_vector(dir: Vector2, distance: float) -> Vector2:
 		radial_bias = -0.32
 	var result := tangent + dir * radial_bias
 	return result.normalized() if result.length() > 0.001 else tangent.normalized()
+
+func _is_active() -> bool:
+	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead

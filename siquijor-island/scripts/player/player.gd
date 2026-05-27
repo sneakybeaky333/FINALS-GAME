@@ -6,10 +6,15 @@ var damage_reduction := 0.0
 const CONTACT_DAMAGE_RATE := 1.0
 const BANDAGE_HEAL := 30
 const BANDAGE_COST := 2
+const WALK_FRAME_RATE := 10.0
 
 var hp := MAX_HP
 var _contact_timer := 0.0
 var _invincible_timer := 0.0
+var _walk_frame_time := 0.0
+
+@onready var visual: Sprite2D = $Visual
+@onready var footstep_sfx: AudioStreamPlayer2D = $FootstepSfx
 
 func _ready() -> void:
 	add_to_group("player")
@@ -20,6 +25,8 @@ func _physics_process(delta: float) -> void:
 		Input.get_axis("move_up", "move_down")
 	).normalized()
 	velocity = input * SPEED
+	_update_visual(input, delta)
+	_update_footsteps(input)
 	move_and_slide()
 
 	_contact_timer -= delta
@@ -30,6 +37,39 @@ func _physics_process(delta: float) -> void:
 		if body and body.is_in_group("enemies") and _contact_timer <= 0.0:
 			take_damage(10)
 			_contact_timer = CONTACT_DAMAGE_RATE
+
+func _update_visual(input: Vector2, delta: float) -> void:
+	if not visual:
+		return
+	if input.length_squared() > 0.0:
+		_walk_frame_time += delta * WALK_FRAME_RATE
+		visual.frame = int(_walk_frame_time) % max(visual.hframes, 1)
+		if abs(input.x) > 0.01:
+			visual.flip_h = input.x < 0.0
+	else:
+		_walk_frame_time = 0.0
+		visual.frame = 0
+
+func _update_footsteps(input: Vector2) -> void:
+	if not footstep_sfx:
+		return
+	if not _footsteps_enabled_for_scene():
+		if footstep_sfx.playing:
+			footstep_sfx.stop()
+		return
+	if input.length_squared() > 0.0:
+		if not footstep_sfx.playing:
+			footstep_sfx.pitch_scale = randf_range(0.96, 1.04)
+			footstep_sfx.play()
+	elif footstep_sfx.playing:
+		footstep_sfx.stop()
+
+func _footsteps_enabled_for_scene() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return true
+	var path := scene.scene_file_path
+	return not (path.begins_with("res://scenes/cave/") or path.begins_with("res://scenes/warlock/"))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("craft_bandage"):

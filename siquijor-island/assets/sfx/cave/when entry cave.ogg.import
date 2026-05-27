@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://v76nndbbcwj0"
+path="res://.godot/imported/when entry cave.ogg-48818ba8b1b13e3c7f1e14ca80885656.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sfx/cave/when entry cave.ogg"
+dest_files=["res://.godot/imported/when entry cave.ogg-48818ba8b1b13e3c7f1e14ca80885656.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

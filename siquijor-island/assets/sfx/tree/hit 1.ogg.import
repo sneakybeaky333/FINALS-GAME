@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://clrngch6gmva4"
+path="res://.godot/imported/hit 1.ogg-207179d92c765f3d2428be18eeb6c14b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sfx/tree/hit 1.ogg"
+dest_files=["res://.godot/imported/hit 1.ogg-207179d92c765f3d2428be18eeb6c14b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -13,6 +13,7 @@ const GEM_POSITIONS := {
 var _activated := false
 var _relic_sprites: Dictionary = {}
 var _center_sprite: Sprite2D = null
+var _player_inside := false
 
 func _ready() -> void:
 	var shape := _find_or_create_collision_shape()
@@ -21,12 +22,18 @@ func _ready() -> void:
 	shape.shape = rect
 	_setup_relic_display()
 	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
 	_refresh()
+
+func _process(_delta: float) -> void:
+	if _player_inside and Input.is_action_just_pressed("interact"):
+		_try_activate()
 
 func _refresh() -> void:
 	var relics := GameState.relics
 	if relics >= 4:
-		label.text = "WARLOCK ALTAR\n[ENTER] Place Relics"
+		var action := "\n[E] Place Relics" if _player_inside else ""
+		label.text = "WARLOCK ALTAR%s" % action
 		visual.color = Color(0.9, 0.2, 0.2)
 	else:
 		label.text = "WARLOCK ALTAR\nRelics: %d/4" % relics
@@ -34,7 +41,19 @@ func _refresh() -> void:
 	_refresh_relic_display()
 
 func _on_body_entered(body: Node) -> void:
-	if not body.is_in_group("player") or _activated:
+	if not body.is_in_group("player"):
+		return
+	_player_inside = true
+	_refresh()
+
+func _on_body_exited(body: Node) -> void:
+	if not body.is_in_group("player"):
+		return
+	_player_inside = false
+	_refresh()
+
+func _try_activate() -> void:
+	if _activated:
 		return
 	_refresh()
 	if GameState.relics < 4:

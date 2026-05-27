@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bgwyga58m2x7g"
+path="res://.godot/imported/ranger_mc.aseprite-93cf6023ecbbbc08b2275af19a272011.res"
+
+[deps]
+
+source_file="res://assets/sprites/sorted/characters/ranger_mc.aseprite"
+dest_files=["res://.godot/imported/ranger_mc.aseprite-93cf6023ecbbbc08b2275af19a272011.res"]
+
+[params]
+

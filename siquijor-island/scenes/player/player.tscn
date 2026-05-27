@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/weapon.gd" id="2_weapon"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/player/xp_manager.gd" id="4_xp"]
 [ext_resource type="Script" path="res://scripts/player/upgrade_manager.gd" id="5_upgrade"]
 [ext_resource type="Texture2D" path="res://assets/imported/Tools.png" id="6_tools"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sorted/characters/exported/ranger_mc.png" id="7_mc"]
+[ext_resource type="AudioStream" path="res://assets/sfx/character walk/Footsteps on gravel 2.wav" id="8_footsteps"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(28, 28)
@@ -19,11 +21,15 @@ shape = SubResource("RectangleShape2D_1")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1488415833]
 
-[node name="Visual" type="Polygon2D" parent="." unique_id=1287052644]
-color = Color(0.2, 0.8, 0.4, 1)
-polygon = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
+[node name="Visual" type="Sprite2D" parent="." unique_id=1287052644]
+z_index = 1
+texture_filter = 1
+texture = ExtResource("7_mc")
+offset = Vector2(0, -18)
+hframes = 20
 
 [node name="Weapon" type="Node2D" parent="." unique_id=5001000001]
+position = Vector2(2, -22)
 script = ExtResource("2_weapon")
 
 [node name="GunVisual" type="Sprite2D" parent="Weapon"]
@@ -35,14 +41,21 @@ region_enabled = true
 region_rect = Rect2(32, 0, 16, 16)
 z_index = 2
 
-[node name="ToolVisual" type="Sprite2D" parent="Weapon"]
+[node name="ToolPivot" type="Node2D" parent="Weapon"]
+visible = false
+
+[node name="ToolVisual" type="Sprite2D" parent="Weapon/ToolPivot"]
 scale = Vector2(2, 2)
 texture = ExtResource("6_tools")
 texture_filter = 1
 region_enabled = true
 region_rect = Rect2(0, 0, 16, 16)
 z_index = 3
-visible = false
+
+[node name="FootstepSfx" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("8_footsteps")
+volume_db = -17.0
+max_distance = 650.0
 
 [node name="Inventory" type="Node" parent="." unique_id=5001000002]
 script = ExtResource("3_inventory")

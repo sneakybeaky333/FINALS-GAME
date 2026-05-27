@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dcc08echdh85v"
+path="res://.godot/imported/bush_sprite.aseprite-daffb868dd9057406e0b3b83e31c3b65.res"
+
+[deps]
+
+source_file="res://assets/sprites/wael/bush_sprite.aseprite"
+dest_files=["res://.godot/imported/bush_sprite.aseprite-daffb868dd9057406e0b3b83e31c3b65.res"]
+
+[params]
+
