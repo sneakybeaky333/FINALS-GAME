@@ -1,10 +1,14 @@
 extends Node2D
 
 const FLYING_PICKUP_SCENE := preload("res://scenes/effects/flying_pickup.tscn")
+const RESOURCE_NODE_SCENE := preload("res://scenes/world/resources/resource_node.tscn")
+const CHEST_OPEN_SFX := preload("res://assets/sfx/chest/open sfx.mp3")
 
 @onready var day_night_timer: Timer = $DayNightTimer
 @onready var player: CharacterBody2D = $Player
 @onready var resource_nodes: Node2D = $ResourceNodes
+@onready var iso_tile_map: TileMapLayer = $IsometricMap/TileMapLayer
+@onready var iso_collision_map: TileMapLayer = $IsometricMap/CollisionLayer
 @onready var hud = $HUD
 @onready var building_manager: Node2D = $BuildingManager
 @onready var wave_spawner: Node2D = $WaveSpawner
@@ -14,18 +18,35 @@ const TENT_POSITION := Vector2(0, 0)
 const WARLOCK_P1_SCENE := preload("res://scenes/warlock/warlock_p1.tscn")
 const MAP_HALF := 800.0
 const TENT_CLEAR_RADIUS := 150.0
+const COLLISION_MARKER_ATLAS := Vector2i(0, 0)
+const RESOURCE_RESPAWN_TIME := 20.0
+const RESOURCE_TARGET_COUNTS := {
+	0: 8,
+	1: 5,
+	2: 6,
+	3: 2,
+	4: 4,
+}
+const BLOCKED_TERRAIN_ROWS := {
+	2: true,
+}
 
 var _night_count := 0
 var _warlock_active := false
 var _phase2_transition_started := false
+var _iso_spawn_cells: Array[Vector2i] = []
 
 func _ready() -> void:
-	if GameState.level > 1:
+	_night_count = GameState.night_count
+	if GameState.has_saved_player:
 		GameState.load_player(player)
 		hud.update_hp(player.hp, player.MAX_HP)
 		if GameState.hp_debuff:
 			day_night_timer.skip_to_sunset()
-	_randomize_resource_nodes()
+	_hide_runtime_collision_visuals()
+	_ensure_resource_node_counts()
+	_cache_iso_spawn_cells()
+	_restore_or_randomize_resource_nodes()
 	hud.update_day(GameState.days_survived)
 	day_night_timer.phase_changed.connect(_on_phase_changed)
 	hud.connect_day_night(day_night_timer)
@@ -38,8 +59,90 @@ func _ready() -> void:
 func _randomize_resource_nodes() -> void:
 	for node in resource_nodes.get_children():
 		node.global_position = _random_map_pos()
+	_save_resource_positions()
+
+func _restore_or_randomize_resource_nodes() -> void:
+	if _can_restore_resource_positions():
+		for node in resource_nodes.get_children():
+			node.global_position = GameState.resource_positions[node.name]
+		return
+	_randomize_resource_nodes()
+
+func _can_restore_resource_positions() -> bool:
+	if GameState.resource_positions.size() == 0:
+		return false
+	for node in resource_nodes.get_children():
+		if not GameState.resource_positions.has(node.name):
+			return false
+	return true
+
+func _save_resource_positions() -> void:
+	GameState.resource_positions.clear()
+	for node in resource_nodes.get_children():
+		GameState.resource_positions[node.name] = node.global_position
+
+func _ensure_resource_node_counts() -> void:
+	var counts := {}
+	for node in resource_nodes.get_children():
+		var type := int(node.resource_type)
+		counts[type] = int(counts.get(type, 0)) + 1
+		node.respawn_time = RESOURCE_RESPAWN_TIME
+
+	for type in RESOURCE_TARGET_COUNTS:
+		var target := int(RESOURCE_TARGET_COUNTS[type])
+		var current := int(counts.get(type, 0))
+		for i in range(target - current):
+			var node := RESOURCE_NODE_SCENE.instantiate()
+			node.name = "%sExtra%d" % [_resource_prefix(type), i + 1]
+			node.resource_type = type
+			node.respawn_time = RESOURCE_RESPAWN_TIME
+			resource_nodes.add_child(node)
+
+func _resource_prefix(type: int) -> String:
+	match type:
+		0:
+			return "Tree"
+		1:
+			return "Rock"
+		2:
+			return "Herb"
+		3:
+			return "Chest"
+		4:
+			return "Metal"
+	return "Resource"
+
+func _hide_runtime_collision_visuals() -> void:
+	if iso_collision_map:
+		iso_collision_map.visible = false
+	if iso_tile_map == null:
+		return
+	for cell in iso_tile_map.get_used_cells():
+		if iso_tile_map.get_cell_atlas_coords(cell) == COLLISION_MARKER_ATLAS:
+			iso_tile_map.erase_cell(cell)
+
+func _cache_iso_spawn_cells() -> void:
+	if iso_tile_map == null:
+		return
+	_iso_spawn_cells.clear()
+	var iso_map := iso_tile_map.get_parent()
+	for cell in iso_tile_map.get_used_cells():
+		var atlas := iso_tile_map.get_cell_atlas_coords(cell)
+		if BLOCKED_TERRAIN_ROWS.has(atlas.y):
+			continue
+		if iso_collision_map and iso_collision_map.get_cell_source_id(cell) != -1:
+			continue
+		if iso_map and iso_map.has_method("is_cell_walkable") and not iso_map.is_cell_walkable(cell):
+			continue
+		_iso_spawn_cells.append(cell)
 
 func _random_map_pos() -> Vector2:
+	if _iso_spawn_cells.size() > 0:
+		for attempt in 80:
+			var cell: Vector2i = _iso_spawn_cells.pick_random()
+			var tile_pos: Vector2 = iso_tile_map.to_global(iso_tile_map.map_to_local(cell))
+			if tile_pos.length() >= TENT_CLEAR_RADIUS:
+				return tile_pos
 	var pos := Vector2.ZERO
 	while pos.length() < TENT_CLEAR_RADIUS:
 		pos = Vector2(
@@ -60,7 +163,6 @@ func _on_phase_changed(phase: String) -> void:
 			_spawn_warlock_p1()
 	elif phase == "day":
 		_clear_enemies()
-		_randomize_resource_nodes()
 		GameState.days_survived += 1
 		hud.update_day(GameState.days_survived)
 
@@ -115,12 +217,13 @@ func _on_resource_gathered(type: int, amount: int, source_node: Node2D) -> void:
 		)
 
 func _open_chest(source_position: Vector2) -> void:
+	_play_world_sfx(CHEST_OPEN_SFX, source_position, -5.0)
 	if randf() < 0.25:
 		# Buff - show upgrade cards
 		hud.show_warning("A mysterious power emanates from the chest!")
 		var upgrade_mgr := player.get_node("UpgradeManager")
 		var choices: Array = upgrade_mgr.roll_choices()
-		level_up_screen.show_choices(choices, upgrade_mgr)
+		level_up_screen.show_choices(choices, upgrade_mgr, true)
 	else:
 		# Random loot drop
 		var inv := player.get_node("Inventory")
@@ -163,3 +266,15 @@ func _spawn_collect_fly(texture: Texture2D, source_position: Vector2, count: int
 			Color.WHITE,
 			float(i) * 0.04
 		)
+
+func _play_world_sfx(stream: AudioStream, source_position: Vector2, volume_db: float = -6.0) -> void:
+	if stream == null:
+		return
+	var sfx := AudioStreamPlayer2D.new()
+	sfx.stream = stream
+	sfx.volume_db = volume_db
+	sfx.max_distance = 700.0
+	add_child(sfx)
+	sfx.global_position = source_position
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()

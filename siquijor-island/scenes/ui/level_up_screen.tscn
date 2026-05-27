@@ -29,6 +29,11 @@ theme_override_constants/separation = 16
 text = "LEVEL UP!"
 horizontal_alignment = 1
 
+[node name="ChestReward" type="TextureRect" parent="VBox"]
+custom_minimum_size = Vector2(72, 56)
+visible = false
+stretch_mode = 5
+
 [node name="Cards" type="HBoxContainer" parent="VBox" unique_id=13001000004]
 theme_override_constants/separation = 16
 

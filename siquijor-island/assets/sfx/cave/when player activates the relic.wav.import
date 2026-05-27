@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cawixcaakv27i"
+path="res://.godot/imported/when player activates the relic.wav-e2abf2b360e0228f405e5eb83ea8f5bf.sample"
+
+[deps]
+
+source_file="res://assets/sfx/cave/when player activates the relic.wav"
+dest_files=["res://.godot/imported/when player activates the relic.wav-e2abf2b360e0228f405e5eb83ea8f5bf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

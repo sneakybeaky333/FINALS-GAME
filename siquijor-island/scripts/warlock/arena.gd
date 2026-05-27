@@ -25,7 +25,7 @@ func _on_warlock_defeated() -> void:
 	GameState.save_player(player)
 	victory_screen.show_victory()
 
-func _on_leveled_up(level: int) -> void:
+func _on_leveled_up(_level: int) -> void:
 	var upgrade_mgr := player.get_node("UpgradeManager")
 	var choices: Array = upgrade_mgr.roll_choices()
 	level_up_screen.show_choices(choices, upgrade_mgr)

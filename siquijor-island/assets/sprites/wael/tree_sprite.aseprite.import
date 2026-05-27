@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://8igmcecdsv0j"
+path="res://.godot/imported/tree_sprite.aseprite-61082268c4f584f06b0cee2c454daec3.res"
+
+[deps]
+
+source_file="res://assets/sprites/wael/tree_sprite.aseprite"
+dest_files=["res://.godot/imported/tree_sprite.aseprite-61082268c4f584f06b0cee2c454daec3.res"]
+
+[params]
+

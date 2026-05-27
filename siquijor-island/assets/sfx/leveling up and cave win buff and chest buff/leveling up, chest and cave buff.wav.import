@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bucbuvrluyyn2"
+path="res://.godot/imported/leveling up, chest and cave buff.wav-cfe32ffcf36de5b856af071be6db4761.sample"
+
+[deps]
+
+source_file="res://assets/sfx/leveling up and cave win buff and chest buff/leveling up, chest and cave buff.wav"
+dest_files=["res://.godot/imported/leveling up, chest and cave buff.wav-cfe32ffcf36de5b856af071be6db4761.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

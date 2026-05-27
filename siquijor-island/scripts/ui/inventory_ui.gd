@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const OPEN_INVENTORY_SFX := preload("res://assets/sfx/build and inventory/when you open build or inventory.mp3")
+
 const ITEM_COLORS := {
 	"wood":  Color(0.4, 0.25, 0.1),
 	"rock":  Color(0.6, 0.6, 0.6),
@@ -27,7 +29,20 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_inventory"):
 		visible = !visible
+		if visible:
+			_play_ui_sfx(OPEN_INVENTORY_SFX)
 		get_tree().paused = visible
+
+func _play_ui_sfx(stream: AudioStream) -> void:
+	if stream == null:
+		return
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = stream
+	sfx.volume_db = -8.0
+	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 func _build_slots() -> void:
 	for child in slots_container.get_children():
@@ -82,7 +97,7 @@ func _refresh() -> void:
 			var item: String = keys[i]
 			color_rect.color = ITEM_COLORS.get(item, Color(0.5, 0.5, 0.5))
 			name_lbl.text = item.capitalize()
-			count_lbl.text = "%d/%d" % [_inventory.get_count(item), max_slots]
+			count_lbl.text = "%d/%d" % [_inventory.get_count(item), _inventory.MAX_STACK]
 		else:
 			color_rect.color = Color(0.2, 0.2, 0.2)
 			name_lbl.text = ""

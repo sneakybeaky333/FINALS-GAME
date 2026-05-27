@@ -10,12 +10,11 @@ extends CanvasLayer
 @onready var build_label: Label = $BuildLabel
 
 var _day_night_timer: Timer = null
-var _warning_timer := 0.0
 
 func _process(_delta: float) -> void:
 	if _day_night_timer:
 		var secs := int(_day_night_timer.time_remaining)
-		clock_label.text = "%d:%02d" % [secs / 60, secs % 60]
+		clock_label.text = "%d:%02d" % [int(secs / 60.0), secs % 60]
 		var is_day: bool = _day_night_timer.current_phase == 0
 		if is_day and secs <= 10 and secs > 0:
 			night_warning.text = "NIGHT IN %d..." % secs
@@ -53,8 +52,8 @@ func _on_phase_changed(phase: String) -> void:
 	if phase == "day":
 		wave_label.text = ""
 
-func _on_build_mode_changed(active: bool, type_name: String) -> void:
-	build_label.text = "[B] %s" % type_name if active else ""
+func _on_build_mode_changed(active: bool, type_name: String, details: String = "") -> void:
+	build_label.text = "[B] %s\n%s" % [type_name, details] if active else ""
 
 # Enemy indicators
 var ARROW := PackedVector2Array([Vector2(0, -10), Vector2(7, 6), Vector2(0, 2), Vector2(-7, 6)])

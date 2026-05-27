@@ -3,6 +3,8 @@ extends Node2D
 const MINIBOSS_SCENE := preload("res://scenes/cave/miniboss.tscn")
 const RELIC_SENTRY_SCENE := preload("res://scenes/cave/relic_sentry.tscn")
 const FLYING_PICKUP_SCENE := preload("res://scenes/effects/flying_pickup.tscn")
+const RELIC_ACTIVATE_SFX := preload("res://assets/sfx/cave/when player activates the relic.wav")
+const RELIC_REWARD_SFX := preload("res://assets/sfx/cave/when player get the relic after winning the cave.wav")
 const ARENA_CLAMP_RECT := Rect2(-540.0, -380.0, 1080.0, 760.0)
 const GUARDIAN_OFFSETS := [
 	Vector2(-250, -170),
@@ -31,6 +33,7 @@ var _reward_sequence_started := false
 var _exit_unlocked := false
 var _current_cave_id := "north"
 var _relic_float_tween: Tween = null
+var _altar_player_inside := false
 
 func _ready() -> void:
 	_current_cave_id = GameState.normalize_cave_id(GameState.current_cave_id)
@@ -41,12 +44,17 @@ func _ready() -> void:
 	exit_area.monitoring = false
 	exit_visual.color = Color(0.4, 0.4, 0.4)
 	altar.body_entered.connect(_on_altar_entered)
+	altar.body_exited.connect(_on_altar_exited)
 	player.get_node("XPManager").leveled_up.connect(_on_leveled_up)
 	# Lock entrance door visually
 	entrance_door.color = Color(0.5, 0.1, 0.1)
 	entrance_label.text = "Locked"
 	_apply_cave_theme()
 	_setup_altar_relic()
+
+func _process(_delta: float) -> void:
+	if _altar_player_inside and Input.is_action_just_pressed("interact"):
+		_try_start_encounter()
 
 func _physics_process(_delta: float) -> void:
 	var pos := player.global_position
@@ -58,10 +66,26 @@ func _physics_process(_delta: float) -> void:
 func _on_altar_entered(body: Node) -> void:
 	if not body.is_in_group("player") or _miniboss_spawned:
 		return
+	_altar_player_inside = true
+	altar_label.text = "%s RELIC ALTAR\n[E] Awaken" % GameState.cave_display_name(_current_cave_id).to_upper()
+
+func _on_altar_exited(body: Node) -> void:
+	if not body.is_in_group("player") or _miniboss_spawned:
+		return
+	_altar_player_inside = false
+	altar_label.text = "%s RELIC ALTAR" % GameState.cave_display_name(_current_cave_id).to_upper()
+
+func _try_start_encounter() -> void:
+	if _miniboss_spawned:
+		return
 	_miniboss_spawned = true
-	altar.monitoring = false
+	_play_cave_sfx(RELIC_ACTIVATE_SFX, altar.global_position, -5.0)
+	altar.set_deferred("monitoring", false)
 	entrance_door.color = GameState.cave_theme_color(_current_cave_id).darkened(0.25)
 	entrance_label.text = "Survive the shrine!"
+	call_deferred("_spawn_encounter")
+
+func _spawn_encounter() -> void:
 	var boss := MINIBOSS_SCENE.instantiate()
 	add_child(boss)
 	boss.global_position = Vector2(0, -150)
@@ -97,7 +121,7 @@ func _on_guardian_defeated() -> void:
 
 func _unlock_exit() -> void:
 	_exit_unlocked = true
-	exit_area.monitoring = true
+	exit_area.set_deferred("monitoring", true)
 	exit_visual.color = Color(0.3, 1.0, 0.5)
 	entrance_door.color = Color(0.3, 1.0, 0.5)
 	entrance_label.text = "Exit open!"
@@ -108,7 +132,7 @@ func _on_exit_entered(body: Node) -> void:
 		return
 	GameState.save_player(player)
 	GameState.clear_cave_context()
-	get_tree().change_scene_to_file(GameState.return_scene)
+	get_tree().call_deferred("change_scene_to_file", GameState.return_scene)
 
 func _on_leveled_up(_level: int) -> void:
 	var upgrade_mgr := player.get_node("UpgradeManager")
@@ -116,11 +140,12 @@ func _on_leveled_up(_level: int) -> void:
 	level_up_screen.show_choices(choices, upgrade_mgr)
 
 func _on_player_died() -> void:
+	GameState.save_player(player)
 	GameState.drop_half_inventory()
 	GameState.apply_hp_debuff()
-	GameState.save_player(player)
+	GameState.player_hp = GameState.player_max_hp
 	GameState.clear_cave_context()
-	get_tree().change_scene_to_file(GameState.return_scene)
+	get_tree().call_deferred("change_scene_to_file", GameState.return_scene)
 
 func _start_reward_sequence() -> void:
 	if _reward_sequence_started:
@@ -128,6 +153,7 @@ func _start_reward_sequence() -> void:
 	_reward_sequence_started = true
 	var granted_new := GameState.mark_cave_cleared(_current_cave_id)
 	if granted_new:
+		_play_cave_sfx(RELIC_REWARD_SFX, altar.global_position, -5.0)
 		_show_relic_reward()
 		await get_tree().create_timer(0.95).timeout
 	_unlock_exit()
@@ -180,3 +206,15 @@ func _show_relic_reward() -> void:
 		Color.WHITE,
 		0.05
 	)
+
+func _play_cave_sfx(stream: AudioStream, source_position: Vector2, volume_db: float = -6.0) -> void:
+	if stream == null:
+		return
+	var sfx := AudioStreamPlayer2D.new()
+	sfx.stream = stream
+	sfx.volume_db = volume_db
+	sfx.max_distance = 760.0
+	add_child(sfx)
+	sfx.global_position = source_position
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()

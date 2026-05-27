@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://caiadhro600r5"
+path="res://.godot/imported/treasure_chest_open.aseprite-a1fa39333522d00264ca72c1e5eccc5f.res"
+
+[deps]
+
+source_file="res://assets/sprites/wael/treasure_chest_open.aseprite"
+dest_files=["res://.godot/imported/treasure_chest_open.aseprite-a1fa39333522d00264ca72c1e5eccc5f.res"]
+
+[params]
+

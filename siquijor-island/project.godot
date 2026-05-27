@@ -15,6 +15,10 @@ run/main_scene="res://scenes/world/world.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[aseprite]
+
+general/command_path="E:/MY games/aseprite/Aseprite.v1.3.7/Aseprite.v1.3.7/Aseprite.exe"
+
 [autoload]
 
 GameState="*res://scripts/autoload/game_state.gd"
