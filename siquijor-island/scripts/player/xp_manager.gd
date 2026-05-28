@@ -8,7 +8,7 @@ var _xp_to_next := 100
 
 func add_xp(amount: int) -> void:
 	xp += amount
-	while xp >= _xp_to_next:
+	if xp >= _xp_to_next:
 		xp -= _xp_to_next
 		_level_up()
 

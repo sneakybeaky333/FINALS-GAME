@@ -88,7 +88,7 @@ func _play_global_sfx(stream: AudioStream) -> void:
 		return
 	var sfx := AudioStreamPlayer.new()
 	sfx.stream = stream
-	sfx.volume_db = -5.0
+	sfx.volume_db = -3.0
 	sfx.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.add_child(sfx)
 	sfx.finished.connect(sfx.queue_free)

@@ -13,6 +13,10 @@ const CHEST_OPEN_SFX := preload("res://assets/sfx/chest/open sfx.mp3")
 @onready var building_manager: Node2D = $BuildingManager
 @onready var wave_spawner: Node2D = $WaveSpawner
 @onready var level_up_screen = $LevelUpScreen
+@onready var night_modulate: CanvasModulate = $NightModulate
+@onready var player_night_light: PointLight2D = $Player/NightLight
+@onready var night_vignette_layer: CanvasLayer = $NightVignette
+@onready var night_vignette_overlay: ColorRect = $NightVignette/Overlay
 
 const TENT_POSITION := Vector2(0, 0)
 const WARLOCK_P1_SCENE := preload("res://scenes/warlock/warlock_p1.tscn")
@@ -21,10 +25,10 @@ const TENT_CLEAR_RADIUS := 150.0
 const COLLISION_MARKER_ATLAS := Vector2i(0, 0)
 const RESOURCE_RESPAWN_TIME := 20.0
 const RESOURCE_TARGET_COUNTS := {
-	0: 8,
-	1: 5,
+	0: 10,
+	1: 6,
 	2: 6,
-	3: 2,
+	3: 3,
 	4: 4,
 }
 const BLOCKED_TERRAIN_ROWS := {
@@ -35,6 +39,10 @@ var _night_count := 0
 var _warlock_active := false
 var _phase2_transition_started := false
 var _iso_spawn_cells: Array[Vector2i] = []
+var _night_vignette_strength := 0.0
+
+func _process(_delta: float) -> void:
+	_update_night_vignette_center()
 
 func _ready() -> void:
 	_night_count = GameState.night_count
@@ -51,6 +59,10 @@ func _ready() -> void:
 	day_night_timer.phase_changed.connect(_on_phase_changed)
 	hud.connect_day_night(day_night_timer)
 	hud.connect_build_manager(building_manager)
+	_update_night_filter("day", true)
+	if GameState.pending_intro_objective:
+		GameState.pending_intro_objective = false
+		call_deferred("_show_intro_objective")
 	for node in resource_nodes.get_children():
 		node.gathered.connect(_on_resource_gathered.bind(node))
 	wave_spawner.wave_cleared.connect(_on_wave_cleared)
@@ -152,6 +164,7 @@ func _random_map_pos() -> Vector2:
 	return pos
 
 func _on_phase_changed(phase: String) -> void:
+	_update_night_filter(phase)
 	if phase == "night":
 		_clear_enemies()
 		player.global_position = TENT_POSITION
@@ -165,6 +178,60 @@ func _on_phase_changed(phase: String) -> void:
 		_clear_enemies()
 		GameState.days_survived += 1
 		hud.update_day(GameState.days_survived)
+
+func _update_night_filter(phase: String, instant := false) -> void:
+	if night_modulate == null or player_night_light == null or night_vignette_layer == null:
+		return
+	var target_color := Color(0.5, 0.52, 0.68, 1.0) if phase == "night" else Color.WHITE
+	var target_energy := 0.82 if phase == "night" else 0.0
+	var target_vignette := 1.0 if phase == "night" else 0.0
+	if instant:
+		night_modulate.color = target_color
+		player_night_light.energy = target_energy
+		player_night_light.enabled = phase == "night"
+		_set_night_vignette_strength(target_vignette)
+		night_vignette_layer.visible = phase == "night"
+		return
+	player_night_light.enabled = true
+	night_vignette_layer.visible = true
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(night_modulate, "color", target_color, 1.2)
+	tween.tween_property(player_night_light, "energy", target_energy, 1.2)
+	tween.tween_method(Callable(self, "_set_night_vignette_strength"), _night_vignette_strength, target_vignette, 1.2)
+	if phase != "night":
+		tween.chain().tween_callback(func() -> void:
+			if is_instance_valid(player_night_light):
+				player_night_light.enabled = false
+			if is_instance_valid(night_vignette_layer):
+				night_vignette_layer.visible = false
+		)
+
+func _set_night_vignette_strength(value: float) -> void:
+	_night_vignette_strength = value
+	if night_vignette_overlay == null:
+		return
+	var material := night_vignette_overlay.material as ShaderMaterial
+	if material:
+		material.set_shader_parameter("strength", value)
+
+func _update_night_vignette_center() -> void:
+	if night_vignette_overlay == null or not night_vignette_layer.visible:
+		return
+	var material := night_vignette_overlay.material as ShaderMaterial
+	if material == null:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var player_screen_pos := viewport_size * 0.5
+	var camera := get_viewport().get_camera_2d()
+	if camera and player:
+		player_screen_pos = (player.global_position - camera.global_position) * camera.zoom + viewport_size * 0.5
+	material.set_shader_parameter("viewport_size", viewport_size)
+	material.set_shader_parameter("player_screen_pos", player_screen_pos)
+
+func _show_intro_objective() -> void:
+	if hud and hud.has_method("play_objective_intro"):
+		hud.play_objective_intro()
 
 func _clear_enemies() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -267,7 +334,7 @@ func _spawn_collect_fly(texture: Texture2D, source_position: Vector2, count: int
 			float(i) * 0.04
 		)
 
-func _play_world_sfx(stream: AudioStream, source_position: Vector2, volume_db: float = -6.0) -> void:
+func _play_world_sfx(stream: AudioStream, source_position: Vector2, volume_db: float = -3.0) -> void:
 	if stream == null:
 		return
 	var sfx := AudioStreamPlayer2D.new()

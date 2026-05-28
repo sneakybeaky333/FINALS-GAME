@@ -16,6 +16,7 @@ const TOOL_PICKAXE_REGION := Rect2(16, 0, 16, 16)
 var fire_rate := 0.3
 var damage := 10
 var extra_projectiles := 0
+var controls_locked := false
 var _cooldown := 0.0
 var _swinging := false
 var _swing_elapsed := 0.0
@@ -28,6 +29,12 @@ var _swing_side := 1.0
 
 func _process(delta: float) -> void:
 	_cooldown -= delta
+	if controls_locked:
+		if _swinging:
+			_finish_tool_action()
+		_update_visuals()
+		return
+
 	if _swinging:
 		_update_tool_swing(delta)
 	_update_visuals()

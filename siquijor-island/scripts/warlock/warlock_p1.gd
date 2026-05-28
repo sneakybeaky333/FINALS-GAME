@@ -82,7 +82,7 @@ func take_damage(amount: int) -> void:
 		phase1_defeated.emit()
 		call_deferred("queue_free")
 		return
-	visual.modulate = Color(1, 0.5, 0.1)
+	visual.modulate = Color(1.0, 0.18, 0.12, 1.0)
 	await get_tree().create_timer(0.1).timeout
 	if is_instance_valid(self):
 		visual.modulate = Color.WHITE

@@ -14,17 +14,23 @@ var arena_rect := Rect2(-540.0, -380.0, 1080.0, 760.0)
 var altar_position := Vector2.ZERO
 var _pattern_phase := 0.0
 var _dead := false
+var _encounter_active := false
 
 @onready var body_visual: Polygon2D = $Body
 
 func _ready() -> void:
 	add_to_group("enemies")
 	_apply_profile_visuals()
+
+func activate_encounter() -> void:
+	if _encounter_active or _dead:
+		return
+	_encounter_active = true
 	_start_aimed_loop()
 	_start_burst_loop()
 
 func take_damage(amount: int) -> void:
-	if _dead:
+	if _dead or not _encounter_active:
 		return
 	hp -= amount
 	if hp <= 0:
@@ -219,7 +225,7 @@ func _play_death_sfx() -> void:
 		return
 	var sfx := AudioStreamPlayer2D.new()
 	sfx.stream = DEATH_SFX
-	sfx.volume_db = -8.0
+	sfx.volume_db = -3.0
 	sfx.max_distance = 650.0
 	get_parent().add_child(sfx)
 	sfx.global_position = global_position
@@ -231,4 +237,4 @@ func _apply_profile_visuals() -> void:
 	body_visual.color = theme.darkened(0.15)
 
 func _is_active() -> bool:
-	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead
+	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead and _encounter_active

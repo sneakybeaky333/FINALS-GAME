@@ -1,15 +1,20 @@
 extends CanvasLayer
 
-@onready var phase_label: Label = $TopCenter/PhaseLabel
-@onready var clock_label: Label = $TopCenter/ClockLabel
-@onready var day_label: Label = $TopCenter/DayLabel
-@onready var wave_label: Label = $TopCenter/WaveLabel
-@onready var hp_label: Label = $TopRight/HPLabel
-@onready var relic_label: Label = $TopRight/RelicLabel
-@onready var night_warning: Label = $NightWarning
-@onready var build_label: Label = $BuildLabel
+@onready var phase_label: Label = $Root/TimePanel/PhaseLabel
+@onready var clock_label: Label = $Root/TimePanel/ClockLabel
+@onready var day_label: Label = $Root/TimePanel/DayLabel
+@onready var wave_label: Label = $Root/TimePanel/WaveLabel
+@onready var hp_label: Label = $Root/StatusPanel/HPLabel
+@onready var hp_bar_fill: ColorRect = $Root/StatusPanel/HPBarBG/HPBarFill
+@onready var objective_panel: Panel = $Root/ObjectivePanel
+@onready var objective_label: Label = $Root/ObjectivePanel/ObjectiveLabel
+@onready var night_warning: Label = $Root/NightWarning
+@onready var build_label: Label = $Root/BuildLabel
 
 var _day_night_timer: Timer = null
+var _hp_current := 100
+var _hp_maximum := 100
+var _objective_home := Vector2.ZERO
 
 func _process(_delta: float) -> void:
 	if _day_night_timer:
@@ -21,8 +26,12 @@ func _process(_delta: float) -> void:
 			night_warning.visible = true
 		else:
 			night_warning.visible = false
-	relic_label.text = "Relics: %d/4" % GameState.relics
+	objective_label.text = "COLLECT RELICS %d/4" % GameState.relics
 	_update_indicators()
+
+func _ready() -> void:
+	_objective_home = objective_panel.position
+	update_hp(_hp_current, _hp_maximum)
 
 func connect_day_night(timer: Timer) -> void:
 	_day_night_timer = timer
@@ -33,7 +42,14 @@ func connect_build_manager(mgr: Node2D) -> void:
 		mgr.build_mode_changed.connect(_on_build_mode_changed)
 
 func update_hp(current: int, maximum: int) -> void:
-	hp_label.text = "HP: %d/%d" % [current, maximum]
+	_hp_current = current
+	_hp_maximum = maximum
+	hp_label.text = "HP %d/%d" % [current, maximum]
+	if hp_bar_fill == null:
+		return
+	var pct := clampf(float(current) / float(maximum), 0.0, 1.0) if maximum > 0 else 0.0
+	hp_bar_fill.size.x = 240.0 * pct
+	hp_bar_fill.color = Color(0.18, 0.82, 0.28, 1.0) if pct > 0.55 else Color(0.95, 0.72, 0.14, 1.0) if pct > 0.25 else Color(0.9, 0.08, 0.08, 1.0)
 
 func show_level(level: int) -> void:
 	phase_label.text = "LEVEL %d!" % level
@@ -46,6 +62,28 @@ func update_wave(wave: int) -> void:
 
 func update_day(day: int) -> void:
 	day_label.text = "Day %d" % day
+
+func play_objective_intro() -> void:
+	if objective_panel == null:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var panel_size := objective_panel.size
+	var final_position := _objective_home
+	objective_panel.visible = true
+	objective_panel.modulate.a = 0.0
+	objective_panel.scale = Vector2(1.15, 1.15)
+	objective_panel.position = (viewport_size - panel_size * objective_panel.scale) * 0.5
+	var tween := create_tween()
+	tween.tween_property(objective_panel, "modulate:a", 1.0, 0.35)
+	tween.tween_interval(1.2)
+	tween.set_parallel(true)
+	tween.tween_property(objective_panel, "position", final_position, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(objective_panel, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.chain().tween_callback(func() -> void:
+		if is_instance_valid(objective_panel):
+			objective_panel.modulate.a = 1.0
+			objective_panel.visible = true
+	)
 
 func _on_phase_changed(phase: String) -> void:
 	phase_label.text = phase.to_upper()
