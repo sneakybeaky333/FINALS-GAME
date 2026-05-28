@@ -1,0 +1,89 @@
+{
+  "video_stream": "res://assets/video/intro/video_intro.ogv",
+  "dialogue_scene": "res://scenes/intro/intro_dialogue.tscn",
+  "world_scene": "res://scenes/world/world.tscn",
+  "subtitles": [
+    {
+      "start": 0.4,
+      "end": 2.85,
+      "text": "Barek was only trying to get home from STI College Novaliches."
+    },
+    {
+      "start": 3.0,
+      "end": 5.6,
+      "text": "Then he saw a kitten stranded in the middle of the street."
+    },
+    {
+      "start": 5.8,
+      "end": 7.75,
+      "text": "He ran before thinking."
+    },
+    {
+      "start": 8.0,
+      "end": 10.95,
+      "text": "One e-bike later, everything went black."
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Ugh... where am I?"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Who the heck is this weirdo? Why is he talking like Yoda?"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Who are you? Where am I? What is this place?"
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Enteng, I am. Last sorcerer of this island... mostly."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Summoned you, I did. Needed a champion, the island did."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "You summoned me? Why me?"
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Best available, you were. Disappointing, this is, but workable."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Take this guidebook, a starter kit, and what courage you can find."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "The cabin in the woods, protect it you must. Each night, evil comes."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Four relics sleep in four caves. Their pages will reveal the Warlock."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "So I got reincarnated as a supernatural investigator... great."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Good luck out there, kid."
+    }
+  ]
+}

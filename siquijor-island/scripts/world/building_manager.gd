@@ -183,7 +183,7 @@ func _play_ui_sfx(stream: AudioStream) -> void:
 		return
 	var sfx := AudioStreamPlayer.new()
 	sfx.stream = stream
-	sfx.volume_db = -8.0
+	sfx.volume_db = -3.0
 	get_tree().root.add_child(sfx)
 	sfx.finished.connect(sfx.queue_free)
 	sfx.play()

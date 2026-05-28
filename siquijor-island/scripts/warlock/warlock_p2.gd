@@ -11,6 +11,7 @@ const FIREBALL_REGIONS := [
 	Rect2(48, 0, 16, 16),
 ]
 const FIREBALL_SCALE := Vector2(2.8, 2.8)
+const FIREBALL_HIT_RADIUS := 5.5
 const WALK_REGIONS := [
 	Rect2(0, 64, 64, 64),
 	Rect2(64, 64, 64, 64),
@@ -166,7 +167,7 @@ func _spawn_projectile(direction: Vector2, speed: float, damage_amount := 15, fi
 		var region: Rect2 = FIREBALL_REGIONS[fireball_index % FIREBALL_REGIONS.size()]
 		bullet.set_enemy_sprite(FIREBALL_TEXTURE, region, FIREBALL_SCALE)
 		if bullet.has_method("set_hit_radius"):
-			bullet.set_hit_radius(7.5)
+			bullet.set_hit_radius(FIREBALL_HIT_RADIUS)
 	bullet.launch(direction.normalized(), speed)
 
 func _do_aoe() -> void:
@@ -199,7 +200,7 @@ func take_damage(amount: int) -> void:
 		defeated.emit()
 		call_deferred("queue_free")
 		return
-	visual.modulate = Color(1, 0.6, 0.0)
+	visual.modulate = Color(1.0, 0.18, 0.12, 1.0)
 	var tree := get_tree()
 	if tree == null:
 		return

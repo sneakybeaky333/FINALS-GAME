@@ -20,20 +20,31 @@ var _pattern_phase := 0.0
 var _sweep_phase := 0
 var _orbit_sign := 1.0
 var _dead := false
+var _encounter_active := false
 
 signal defeated
 
 @onready var visual: Polygon2D = $Visual
+@onready var sprite_visual: Sprite2D = $SpriteVisual
 
 func _ready() -> void:
 	hp = MAX_HP
 	add_to_group("enemies")
 	_orbit_sign = -1.0 if randf() < 0.5 else 1.0
 	_apply_profile_visuals()
+	velocity = Vector2.ZERO
+
+func activate_encounter() -> void:
+	if _encounter_active or _dead:
+		return
+	_encounter_active = true
 	_start_aimed_loop()
 	_start_burst_loop()
 
 func _physics_process(delta: float) -> void:
+	if not _encounter_active:
+		velocity = Vector2.ZERO
+		return
 	_attack_timer -= delta
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if not player:
@@ -51,7 +62,7 @@ func _physics_process(delta: float) -> void:
 			_attack_timer = ATTACK_RATE
 
 func take_damage(amount: int) -> void:
-	if _dead:
+	if _dead or not _encounter_active:
 		return
 	hp -= amount
 	if hp <= 0:
@@ -61,13 +72,7 @@ func take_damage(amount: int) -> void:
 		defeated.emit()
 		call_deferred("queue_free")
 		return
-	visual.color = Color(1, 0.6, 0.1)
-	var tree := get_tree()
-	if tree == null:
-		return
-	await tree.create_timer(0.1).timeout
-	if _is_active():
-		_apply_profile_visuals()
+	_flash_damage()
 
 func _start_aimed_loop() -> void:
 	while _is_active():
@@ -93,7 +98,15 @@ func setup_profile(profile_id: String, room_rect: Rect2) -> void:
 	cave_profile = GameState.normalize_cave_id(profile_id)
 	arena_rect = room_rect
 	if is_node_ready():
+		set_boss_texture(GameState.cave_boss_texture(profile_id))
 		_apply_profile_visuals()
+
+func set_boss_texture(texture: Texture2D) -> void:
+	if sprite_visual == null:
+		return
+	sprite_visual.texture = texture
+	sprite_visual.visible = texture != null
+	visual.visible = texture == null
 
 func _primary_rate() -> float:
 	match cave_profile:
@@ -273,6 +286,17 @@ func _restore_visual_flash() -> void:
 	if _is_active():
 		_apply_profile_visuals()
 
+func _flash_damage() -> void:
+	visual.color = Color(1.0, 0.18, 0.12, 1.0)
+	if sprite_visual.visible:
+		sprite_visual.modulate = Color(1.0, 0.18, 0.12, 1.0)
+	var tree := get_tree()
+	if tree == null:
+		return
+	await tree.create_timer(0.12).timeout
+	if _is_active():
+		_apply_profile_visuals()
+
 func _spawn_death_burst() -> void:
 	if get_parent() == null:
 		return
@@ -287,7 +311,7 @@ func _play_death_sfx() -> void:
 		return
 	var sfx := AudioStreamPlayer2D.new()
 	sfx.stream = DEATH_SFX
-	sfx.volume_db = -7.0
+	sfx.volume_db = -3.0
 	sfx.max_distance = 700.0
 	get_parent().add_child(sfx)
 	sfx.global_position = global_position
@@ -296,6 +320,8 @@ func _play_death_sfx() -> void:
 
 func _apply_profile_visuals() -> void:
 	visual.color = GameState.cave_theme_color(cave_profile).darkened(0.15)
+	if sprite_visual:
+		sprite_visual.modulate = Color.WHITE
 
 func _movement_vector(dir: Vector2, distance: float) -> Vector2:
 	if distance < RETREAT_RADIUS:
@@ -312,4 +338,4 @@ func _movement_vector(dir: Vector2, distance: float) -> Vector2:
 	return result.normalized() if result.length() > 0.001 else tangent.normalized()
 
 func _is_active() -> bool:
-	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead
+	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead and _encounter_active

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://j7op2tccs7di"
+path="res://.godot/imported/MB_Santelmo.aseprite-629e29756897435e923140eb23aa0c26.res"
+
+[deps]
+
+source_file="res://assets/sprites/minibosses/MB_Santelmo.aseprite"
+dest_files=["res://.godot/imported/MB_Santelmo.aseprite-629e29756897435e923140eb23aa0c26.res"]
+
+[params]
+

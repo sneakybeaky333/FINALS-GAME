@@ -1,9 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/cave/cave.gd" id="1_cave"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="4_lvlup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="5_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/boss_intro_banner.tscn" id="6_bossintro"]
 
 [sub_resource type="RectangleShape2D" id="Shape_altar"]
 size = Vector2(40, 40)
@@ -102,3 +104,7 @@ position = Vector2(0, 300)
 [node name="HUD" parent="." instance=ExtResource("3_hud") unique_id=16001000019]
 
 [node name="LevelUpScreen" parent="." instance=ExtResource("4_lvlup") unique_id=16001000020]
+
+[node name="DialogueBox" parent="." instance=ExtResource("5_dialogue")]
+
+[node name="BossIntroBanner" parent="." instance=ExtResource("6_bossintro")]

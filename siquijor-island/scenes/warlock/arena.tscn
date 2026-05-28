@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/warlock/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="4_lvlup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="5_victory"]
 [ext_resource type="Script" path="res://scripts/warlock/pillar.gd" id="6_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="7_dialogue"]
 
 [sub_resource type="RectangleShape2D" id="Pillar_shape"]
 size = Vector2(48, 48)
@@ -95,3 +96,5 @@ position = Vector2(0, 220)
 [node name="LevelUpScreen" parent="." instance=ExtResource("4_lvlup") unique_id=21001000024]
 
 [node name="VictoryScreen" parent="." instance=ExtResource("5_victory") unique_id=21001000025]
+
+[node name="DialogueBox" parent="." instance=ExtResource("7_dialogue")]

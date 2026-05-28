@@ -117,7 +117,8 @@ func _process(delta: float) -> void:
 		return
 
 	var player: Node = get_tree().get_first_node_in_group("player")
-	_in_range = player != null and global_position.distance_to((player as Node2D).global_position) <= INTERACT_RANGE
+	var controls_locked := player != null and bool(player.get("controls_locked"))
+	_in_range = player != null and not controls_locked and global_position.distance_to((player as Node2D).global_position) <= INTERACT_RANGE
 
 	if _in_range:
 		prompt.text = HIT_PROMPTS[resource_type]

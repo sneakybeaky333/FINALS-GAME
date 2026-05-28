@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dst4oac7are1r"
+path="res://.godot/imported/MB_Slime_King.aseprite-bc9fb183a1b68ecf3e17032bd59dc6fd.res"
+
+[deps]
+
+source_file="res://assets/sprites/minibosses/MB_Slime_King.aseprite"
+dest_files=["res://.godot/imported/MB_Slime_King.aseprite-bc9fb183a1b68ecf3e17032bd59dc6fd.res"]
+
+[params]
+

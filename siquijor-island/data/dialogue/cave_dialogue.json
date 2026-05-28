@@ -1,0 +1,55 @@
+{
+  "cave_entry": [
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Okay. Dark cave, floating relic, probably cursed. Very normal island activity."
+    },
+    {
+      "speaker": "{relic_name}",
+      "voice": "cave",
+      "text": "A torn page stirs somewhere deeper in the shrine."
+    }
+  ],
+  "altar_awaken": [
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Touching the suspicious altar. Surely this will not summon anything."
+    },
+    {
+      "speaker": "{relic_name}",
+      "voice": "cave",
+      "text": "Prove your will. Break the guardians. Claim what was hidden."
+    }
+  ],
+  "relic_reward": [
+    {
+      "speaker": "{relic_name}",
+      "voice": "cave",
+      "text": "The relic accepts you. A missing page returns to the guidebook."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Nice. Ancient supernatural homework. My favorite kind."
+    }
+  ],
+  "warlock_intro": [
+    {
+      "speaker": "Warlock",
+      "voice": "warlock",
+      "text": "Four relics dragged into one foolish pair of hands."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "I prefer brave, underpaid, and extremely confused."
+    },
+    {
+      "speaker": "Warlock",
+      "voice": "warlock",
+      "text": "Then be confused no longer. This island ends with you."
+    }
+  ]
+}

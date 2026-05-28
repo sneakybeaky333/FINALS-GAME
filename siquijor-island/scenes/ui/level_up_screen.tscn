@@ -4,6 +4,7 @@
 
 [node name="LevelUpScreen" type="CanvasLayer" unique_id=1112760506]
 process_mode = 3
+layer = 90
 script = ExtResource("1_lvlup")
 visible = false
 

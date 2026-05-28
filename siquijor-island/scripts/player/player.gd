@@ -7,8 +7,10 @@ const CONTACT_DAMAGE_RATE := 1.0
 const BANDAGE_HEAL := 30
 const BANDAGE_COST := 2
 const WALK_FRAME_RATE := 10.0
+const PROJECTILE_HURT_RADIUS := 7.0
 
 var hp := MAX_HP
+var controls_locked := false
 var _contact_timer := 0.0
 var _invincible_timer := 0.0
 var _walk_frame_time := 0.0
@@ -20,6 +22,13 @@ func _ready() -> void:
 	add_to_group("player")
 
 func _physics_process(delta: float) -> void:
+	if controls_locked:
+		velocity = Vector2.ZERO
+		_update_visual(Vector2.ZERO, delta)
+		_update_footsteps(Vector2.ZERO)
+		move_and_slide()
+		return
+
 	var input := Vector2(
 		Input.get_axis("move_left", "move_right"),
 		Input.get_axis("move_up", "move_down")
@@ -72,8 +81,19 @@ func _footsteps_enabled_for_scene() -> bool:
 	return not (path.begins_with("res://scenes/cave/") or path.begins_with("res://scenes/warlock/"))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if controls_locked:
+		return
 	if event.is_action_pressed("craft_bandage"):
 		_craft_bandage()
+
+func set_controls_locked(locked: bool) -> void:
+	controls_locked = locked
+	var weapon := get_node_or_null("Weapon")
+	if weapon:
+		weapon.controls_locked = locked
+
+func get_projectile_hurt_radius() -> float:
+	return PROJECTILE_HURT_RADIUS
 
 func _craft_bandage() -> void:
 	var inv := get_node("Inventory")

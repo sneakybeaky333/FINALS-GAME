@@ -1,0 +1,85 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/boss_intro_banner.gd" id="1_banner"]
+
+[node name="BossIntroBanner" type="CanvasLayer"]
+visible = false
+layer = 55
+script = ExtResource("1_banner")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Overlay" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Card" type="Node2D" parent="Root"]
+position = Vector2(550, 310)
+rotation = -0.10472
+
+[node name="BandShadow" type="Polygon2D" parent="Root/Card"]
+position = Vector2(14, 16)
+color = Color(0, 0, 0, 0.55)
+polygon = PackedVector2Array(-700, -86, 700, -86, 700, 86, -700, 86)
+
+[node name="Band" type="Polygon2D" parent="Root/Card"]
+color = Color(0.16, 0.56, 0.18, 1)
+polygon = PackedVector2Array(-700, -86, 700, -86, 700, 86, -700, 86)
+
+[node name="SlashLeft" type="Polygon2D" parent="Root/Card"]
+position = Vector2(-510, 0)
+color = Color(1, 1, 1, 0.95)
+polygon = PackedVector2Array(-16, -86, 4, -86, -34, 86, -54, 86)
+
+[node name="TitleLabel" type="Label" parent="Root/Card"]
+offset_left = -482.0
+offset_top = -66.0
+offset_right = -140.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 34
+text = "SLIME
+KING"
+autowrap_mode = 0
+
+[node name="SubtitleLabel" type="Label" parent="Root/Card"]
+visible = false
+offset_left = -482.0
+offset_top = 38.0
+offset_right = -128.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 16
+text = "SHRINE AWAKENS"
+
+[node name="BossArt" type="Node2D" parent="Root/Card"]
+position = Vector2(292, -8)
+scale = Vector2(2.25, 2.25)
+
+[node name="BossSpriteShadow" type="Sprite2D" parent="Root/Card/BossArt"]
+position = Vector2(8, 8)
+texture_filter = 1
+centered = true
+modulate = Color(0, 0, 0, 0.65)
+
+[node name="BossSprite" type="Sprite2D" parent="Root/Card/BossArt"]
+texture_filter = 1
+centered = true

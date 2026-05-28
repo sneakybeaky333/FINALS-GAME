@@ -13,5 +13,12 @@ script = ExtResource("1_miniboss")
 color = Color(0.7, 0.1, 0.7, 1)
 polygon = PackedVector2Array(-18, -18, 18, -18, 18, 18, -18, 18)
 
+[node name="SpriteVisual" type="Sprite2D" parent="."]
+scale = Vector2(0.72, 0.72)
+texture_filter = 1
+centered = true
+visible = false
+z_index = 1
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=15001000003]
 shape = SubResource("RectangleShape2D_1")

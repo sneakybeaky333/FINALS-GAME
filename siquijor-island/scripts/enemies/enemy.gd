@@ -134,7 +134,7 @@ func _play_death_sfx() -> void:
 		return
 	var sfx := AudioStreamPlayer2D.new()
 	sfx.stream = DEATH_SFX
-	sfx.volume_db = -7.0
+	sfx.volume_db = -3.0
 	sfx.max_distance = 650.0
 	get_parent().add_child(sfx)
 	sfx.global_position = global_position

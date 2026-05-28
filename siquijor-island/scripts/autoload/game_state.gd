@@ -23,10 +23,54 @@ var current_cave_id := ""
 var caves_cleared: Array[String] = []
 var return_scene := "res://scenes/world/world.tscn"
 var has_saved_player := false
+var intro_seen := false
+var pending_intro_objective := false
 var resource_positions := {}
 
 const TOOLS_TEXTURE := preload("res://assets/imported/Tools.png")
 const RELICS_TEXTURE := preload("res://assets/imported/relics_sprites.png")
+const CAVE_PROFILES := {
+	"north": {
+		"label": "Slime Grotto",
+		"boss_name": "Slime King",
+		"boss_texture": "res://assets/sprites/minibosses/MB_Slime_King.png",
+		"theme": Color(0.34, 0.82, 0.9, 1.0),
+		"relic_name": "Gel Relic",
+		"relic_region": Rect2(64, 0, 16, 16),
+		"voice": "cave1",
+		"combat_profile": "north",
+	},
+	"east": {
+		"label": "Moonlit Crypt",
+		"boss_name": "Manananggal",
+		"boss_texture": "res://assets/sprites/minibosses/MB_Manananggal.png",
+		"theme": Color(0.78, 0.28, 0.88, 1.0),
+		"relic_name": "Moonfang Relic",
+		"relic_region": Rect2(48, 0, 16, 16),
+		"voice": "cave2",
+		"combat_profile": "east",
+	},
+	"south": {
+		"label": "Santelmo Furnace",
+		"boss_name": "Santelmo",
+		"boss_texture": "res://assets/sprites/minibosses/MB_Santelmo.png",
+		"theme": Color(1.0, 0.32, 0.16, 1.0),
+		"relic_name": "Flame Relic",
+		"relic_region": Rect2(32, 0, 16, 16),
+		"voice": "cave3",
+		"combat_profile": "south",
+	},
+	"west": {
+		"label": "Engkanto Grove",
+		"boss_name": "Engkanto",
+		"boss_texture": "res://assets/sprites/minibosses/MB_Engkanto.png",
+		"theme": Color(0.34, 0.86, 0.34, 1.0),
+		"relic_name": "Grove Relic",
+		"relic_region": Rect2(0, 0, 16, 16),
+		"voice": "cave4",
+		"combat_profile": "west",
+	},
+}
 
 func save_player(player: CharacterBody2D) -> void:
 	has_saved_player = true
@@ -81,7 +125,19 @@ func clear_hp_debuff() -> void:
 		hp_debuff = false
 		player_max_hp = int(player_max_hp / 0.85)
 
-func reset_run() -> void:
+func start_new_game() -> void:
+	reset_run(true)
+
+func mark_intro_seen() -> void:
+	intro_seen = true
+
+func queue_intro_objective() -> void:
+	pending_intro_objective = true
+
+func should_play_intro() -> bool:
+	return not intro_seen
+
+func reset_run(reset_intro := false) -> void:
 	has_saved_player = false
 	player_hp = 100
 	player_max_hp = 100
@@ -105,6 +161,9 @@ func reset_run() -> void:
 	caves_cleared.clear()
 	current_cave_id = ""
 	return_scene = "res://scenes/world/world.tscn"
+	pending_intro_objective = false
+	if reset_intro:
+		intro_seen = false
 
 func normalize_cave_id(cave_id: String) -> String:
 	match cave_id.to_lower():
@@ -127,18 +186,26 @@ func mark_cave_cleared(cave_id: String) -> bool:
 func clear_cave_context() -> void:
 	current_cave_id = ""
 
+func cave_profile(cave_id: String) -> Dictionary:
+	return CAVE_PROFILES[normalize_cave_id(cave_id)]
+
 func cave_display_name(cave_id: String) -> String:
-	match normalize_cave_id(cave_id):
-		"north":
-			return "Frost"
-		"east":
-			return "Arcane"
-		"south":
-			return "Inferno"
-		"west":
-			return "Jungle"
-		_:
-			return "Relic"
+	return String(cave_profile(cave_id).label)
+
+func cave_boss_name(cave_id: String) -> String:
+	return String(cave_profile(cave_id).boss_name)
+
+func cave_boss_texture(cave_id: String) -> Texture2D:
+	return load(String(cave_profile(cave_id).boss_texture)) as Texture2D
+
+func cave_relic_name(cave_id: String) -> String:
+	return String(cave_profile(cave_id).relic_name)
+
+func cave_dialogue_voice_key(cave_id: String) -> String:
+	return String(cave_profile(cave_id).voice)
+
+func cave_combat_profile(cave_id: String) -> String:
+	return String(cave_profile(cave_id).combat_profile)
 
 func cave_short_code(cave_id: String) -> String:
 	match normalize_cave_id(cave_id):
@@ -154,30 +221,10 @@ func cave_short_code(cave_id: String) -> String:
 			return "?"
 
 func cave_theme_color(cave_id: String) -> Color:
-	match normalize_cave_id(cave_id):
-		"north":
-			return Color(0.45, 0.72, 1.0, 1.0)
-		"east":
-			return Color(0.66, 0.42, 1.0, 1.0)
-		"south":
-			return Color(1.0, 0.4, 0.34, 1.0)
-		"west":
-			return Color(0.45, 0.95, 0.35, 1.0)
-		_:
-			return Color(0.9, 0.9, 0.9, 1.0)
+	return cave_profile(cave_id).theme
 
 func relic_region_for_cave(cave_id: String) -> Rect2:
-	match normalize_cave_id(cave_id):
-		"north":
-			return Rect2(64, 0, 16, 16)
-		"east":
-			return Rect2(48, 0, 16, 16)
-		"south":
-			return Rect2(32, 0, 16, 16)
-		"west":
-			return Rect2(0, 0, 16, 16)
-		_:
-			return Rect2(16, 0, 16, 16)
+	return cave_profile(cave_id).relic_region
 
 func yellow_relic_region() -> Rect2:
 	return Rect2(16, 0, 16, 16)
