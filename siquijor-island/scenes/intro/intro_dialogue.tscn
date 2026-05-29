@@ -1,16 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/intro/intro_dialogue.gd" id="1_dialogue_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue_box"]
-
-[sub_resource type="Gradient" id="Gradient_intro"]
-offsets = PackedFloat32Array(0, 0.57, 1)
-colors = PackedColorArray(0.012, 0.018, 0.02, 1, 0.035, 0.07, 0.055, 1, 0.015, 0.022, 0.026, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_intro"]
-gradient = SubResource("Gradient_intro")
-width = 16
-height = 16
 
 [node name="IntroDialogue" type="Control"]
 layout_mode = 3
@@ -21,16 +12,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_dialogue_script")
 
-[node name="Backdrop" type="TextureRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = SubResource("GradientTexture2D_intro")
-expand_mode = 1
-stretch_mode = 1
+color = Color(0, 0, 0, 1)
 
 [node name="Stage" type="Control" parent="."]
 layout_mode = 1
@@ -45,13 +34,13 @@ layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 130.0
-offset_top = -86.0
-offset_right = 430.0
-offset_bottom = 18.0
+offset_left = 80.0
+offset_top = 100.0
+offset_right = 360.0
+offset_bottom = 128.0
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.78, 0.94, 1, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 14
 text = "BAREK"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -63,31 +52,15 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -430.0
-offset_top = -96.0
-offset_right = -130.0
-offset_bottom = 28.0
+offset_left = -360.0
+offset_top = 100.0
+offset_right = -80.0
+offset_bottom = 128.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.82, 0.64, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "ENTENG"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SceneLabel" type="Label" parent="Stage"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -240.0
-offset_top = 74.0
-offset_right = 240.0
-offset_bottom = 124.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.73, 0.82, 0.76, 1)
-theme_override_font_sizes/font_size = 18
-text = "Somewhere beyond ordinary Siquijor"
+theme_override_font_sizes/font_size = 14
+text = "WIZARD ENTENG"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dwv3wapmo0x0h"
+path="res://.godot/imported/warlock_walk.aseprite-bccbda561d8334014c62dd869276b5f9.res"
+
+[deps]
+
+source_file="res://assets/sprites/warlock/ase/warlock_walk.aseprite"
+dest_files=["res://.godot/imported/warlock_walk.aseprite-bccbda561d8334014c62dd869276b5f9.res"]
+
+[params]
+

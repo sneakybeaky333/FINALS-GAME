@@ -20,12 +20,15 @@ const VOICES := {
 	"cave2": preload("res://assets/sfx/voice/2nd cave.mp3"),
 	"cave3": preload("res://assets/sfx/voice/3rd cave.mp3"),
 	"cave4": preload("res://assets/sfx/voice/4th cave.mp3"),
+	"notes": preload("res://assets/sfx/voice/notes.mp3"),
 }
 
 @onready var speaker_label: Label = $Root/Panel/SpeakerLabel
 @onready var body_label: Label = $Root/Panel/BodyLabel
 @onready var prompt_label: Label = $Root/Panel/PromptLabel
 @onready var voice_player: AudioStreamPlayer = $VoicePlayer
+
+signal speaker_changed(speaker: String)
 
 var _active := false
 var _typing := false
@@ -78,6 +81,7 @@ func _play_line(line: Dictionary) -> void:
 	var stream := _voice_stream_for(resolved_voice_key)
 
 	speaker_label.text = speaker
+	speaker_changed.emit(speaker)
 	body_label.text = ""
 	prompt_label.visible = false
 	_skip_requested = false

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://db6loyxxnoplx"
+path="res://.godot/imported/Spikes.aseprite-ff52851e804952d19c60c0a1146e22df.res"
+
+[deps]
+
+source_file="res://assets/sprites/sorted/buildables/ase/Spikes.aseprite"
+dest_files=["res://.godot/imported/Spikes.aseprite-ff52851e804952d19c60c0a1146e22df.res"]
+
+[params]
+

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/warlock/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -7,50 +7,52 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_screen.tscn" id="5_victory"]
 [ext_resource type="Script" path="res://scripts/warlock/pillar.gd" id="6_pillar"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="7_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/boss_intro_banner.tscn" id="8_banner"]
+[ext_resource type="PackedScene" path="res://scenes/ui/warlock_choice.tscn" id="9_choice"]
 
 [sub_resource type="RectangleShape2D" id="Pillar_shape"]
 size = Vector2(48, 48)
 
 [sub_resource type="RectangleShape2D" id="Wall_h"]
-size = Vector2(800, 32)
+size = Vector2(1120, 32)
 
 [sub_resource type="RectangleShape2D" id="Wall_v"]
-size = Vector2(32, 600)
+size = Vector2(32, 800)
 
 [node name="Arena" type="Node2D" unique_id=785576156]
 script = ExtResource("1_arena")
 
 [node name="Background" type="Polygon2D" parent="." unique_id=21001000001]
 color = Color(0.08, 0.05, 0.12, 1)
-polygon = PackedVector2Array(-400, -300, 400, -300, 400, 300, -400, 300)
+polygon = PackedVector2Array(-560, -400, 560, -400, 560, 400, -560, 400)
 
 [node name="WallTop" type="StaticBody2D" parent="." unique_id=21001000010]
-position = Vector2(0, -316)
+position = Vector2(0, -416)
 collision_layer = 2
 [node name="S" type="CollisionShape2D" parent="WallTop" unique_id=21001000011]
 shape = SubResource("Wall_h")
 
 [node name="WallBottom" type="StaticBody2D" parent="." unique_id=21001000012]
-position = Vector2(0, 316)
+position = Vector2(0, 416)
 collision_layer = 2
 [node name="S" type="CollisionShape2D" parent="WallBottom" unique_id=21001000013]
 shape = SubResource("Wall_h")
 
 [node name="WallLeft" type="StaticBody2D" parent="." unique_id=21001000014]
-position = Vector2(-416, 0)
+position = Vector2(-576, 0)
 collision_layer = 2
 [node name="S" type="CollisionShape2D" parent="WallLeft" unique_id=21001000015]
 shape = SubResource("Wall_v")
 
 [node name="WallRight" type="StaticBody2D" parent="." unique_id=21001000016]
-position = Vector2(416, 0)
+position = Vector2(576, 0)
 collision_layer = 2
 [node name="S" type="CollisionShape2D" parent="WallRight" unique_id=21001000017]
 shape = SubResource("Wall_v")
 
 [node name="Pillar1" type="StaticBody2D" parent="." unique_id=21001000002]
 script = ExtResource("6_pillar")
-position = Vector2(-180, -120)
+position = Vector2(-260, -160)
 collision_layer = 2
 [node name="Shape" type="CollisionShape2D" parent="Pillar1" unique_id=21001000003]
 shape = SubResource("Pillar_shape")
@@ -60,7 +62,7 @@ polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
 
 [node name="Pillar2" type="StaticBody2D" parent="." unique_id=21001000004]
 script = ExtResource("6_pillar")
-position = Vector2(180, -120)
+position = Vector2(260, -160)
 collision_layer = 2
 [node name="Shape" type="CollisionShape2D" parent="Pillar2" unique_id=21001000005]
 shape = SubResource("Pillar_shape")
@@ -70,7 +72,7 @@ polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
 
 [node name="Pillar3" type="StaticBody2D" parent="." unique_id=21001000006]
 script = ExtResource("6_pillar")
-position = Vector2(-180, 120)
+position = Vector2(-260, 160)
 collision_layer = 2
 [node name="Shape" type="CollisionShape2D" parent="Pillar3" unique_id=21001000007]
 shape = SubResource("Pillar_shape")
@@ -80,7 +82,7 @@ polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
 
 [node name="Pillar4" type="StaticBody2D" parent="." unique_id=21001000008]
 script = ExtResource("6_pillar")
-position = Vector2(180, 120)
+position = Vector2(260, 160)
 collision_layer = 2
 [node name="Shape" type="CollisionShape2D" parent="Pillar4" unique_id=21001000009]
 shape = SubResource("Pillar_shape")
@@ -89,7 +91,7 @@ color = Color(0.45, 0.35, 0.25, 1)
 polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
 
 [node name="Player" parent="." instance=ExtResource("2_player") unique_id=21001000022]
-position = Vector2(0, 220)
+position = Vector2(0, 320)
 
 [node name="HUD" parent="." instance=ExtResource("3_hud") unique_id=21001000023]
 
@@ -98,3 +100,8 @@ position = Vector2(0, 220)
 [node name="VictoryScreen" parent="." instance=ExtResource("5_victory") unique_id=21001000025]
 
 [node name="DialogueBox" parent="." instance=ExtResource("7_dialogue")]
+
+[node name="BossIntroBanner" parent="." instance=ExtResource("8_banner")]
+
+[node name="WarlockChoice" parent="." instance=ExtResource("9_choice")]
+

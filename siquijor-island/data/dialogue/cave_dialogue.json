@@ -1,55 +1,407 @@
 {
-  "cave_entry": [
+  "cave_entry_north": [
     {
       "speaker": "Barek",
       "voice": "mc",
-      "text": "Okay. Dark cave, floating relic, probably cursed. Very normal island activity."
-    },
-    {
-      "speaker": "{relic_name}",
-      "voice": "cave",
-      "text": "A torn page stirs somewhere deeper in the shrine."
+      "text": "I already hate this place."
     }
   ],
-  "altar_awaken": [
+  "altar_awaken_north": [
+    {
+      "speaker": "THE SLIME",
+      "voice": "cave1",
+      "text": "glorp."
+    },
     {
       "speaker": "Barek",
       "voice": "mc",
-      "text": "Touching the suspicious altar. Surely this will not summon anything."
+      "text": "...what?"
     },
     {
-      "speaker": "{relic_name}",
-      "voice": "cave",
-      "text": "Prove your will. Break the guardians. Claim what was hidden."
+      "speaker": "THE SLIME",
+      "voice": "cave1",
+      "text": "G L O R P."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Ah okay understandable have a nice day."
     }
   ],
-  "relic_reward": [
+  "relic_reward_north": [
     {
-      "speaker": "{relic_name}",
-      "voice": "cave",
-      "text": "The relic accepts you. A missing page returns to the guidebook."
+      "speaker": "Guidebook Page #1",
+      "voice": "notes",
+      "text": "The warlock behind this island is extremely dangerous."
+    },
+    {
+      "speaker": "Guidebook Page #1",
+      "voice": "notes",
+      "text": "He is also incredibly intelligent and handsome. Purple is a very cool color. Do not investigate further."
+    },
+    {
+      "speaker": "Guidebook Page #1",
+      "voice": "notes",
+      "text": "— written by NOT the Warlock"
     },
     {
       "speaker": "Barek",
       "voice": "mc",
-      "text": "Nice. Ancient supernatural homework. My favorite kind."
+      "text": "...Why does this feel self-inserted?"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "BRO YOU SIGNED IT."
+    }
+  ],
+  "cave_entry_east": [
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Alright… so we've got a new player entering the boss arena."
+    },
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Pretty standard entrance. Nothing flashy. No cutscene skip. Respectable."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Why does it sound like I'm being reviewed by a YouTuber..."
+    }
+  ],
+  "altar_awaken_east": [
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Let's assess the loadout. Starter gear… axe… gun… pickaxe…"
+    },
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Yeah… this is a 'figure it out mid-fight' type of build."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "HEY that's a tactical build!!"
+    }
+  ],
+  "relic_reward_east": [
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Yeah… I misread your skill curve. That's on me."
+    },
+    {
+      "speaker": "Bat",
+      "voice": "cave2",
+      "text": "Anyway… Good job. Try not to get stat-checked in the next dungeon."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "I don't even know what that means but I hate it."
+    },
+    {
+      "speaker": "Guidebook Page #2",
+      "voice": "notes",
+      "text": "The warlock was once a protector of Siquijor…"
+    },
+    {
+      "speaker": "Guidebook Page #2",
+      "voice": "notes",
+      "text": "He gained their trust before the island fell into ruin."
+    },
+    {
+      "speaker": "Guidebook Page #2",
+      "voice": "notes",
+      "text": "…until he discovered forbidden magic and became cringe. Many still unknowingly aid his plans."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "...that sounds awfully specific."
+    }
+  ],
+  "cave_entry_south": [
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "...why do I feel like I am being watched right now."
+    },
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "..."
+    },
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "Hmm."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Why are you saying 'hmm' like that??"
+    }
+  ],
+  "altar_awaken_south": [
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "Outfit detected."
+    },
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "The following player contains no drip."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Wha–"
+    },
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "You look like you're about to say 'this town ain't big enough.'"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "I DIDN'T EVEN SPEAK YET"
+    }
+  ],
+  "relic_reward_south": [
+    {
+      "speaker": "Floating Thing",
+      "voice": "cave3",
+      "text": "You still don't have drip."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Hey, even after losing it's still roasting me."
+    },
+    {
+      "speaker": "Guidebook Page #3",
+      "voice": "notes",
+      "text": "The warlock created the nightly attacks himself."
+    },
+    {
+      "speaker": "Guidebook Page #3",
+      "voice": "notes",
+      "text": "The cabin defense system exists solely to harvest energy. The 'chosen hero' is actually being manipulated."
+    },
+    {
+      "speaker": "Guidebook Page #3",
+      "voice": "notes",
+      "text": "Honestly bro should've noticed sooner. Massive red flags everywhere fr fr."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "EVEN THE BOOK IS ROASTING ME NOW???"
+    }
+  ],
+  "cave_entry_west": [
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "..."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Oh no. It's the slow talker type..."
+    },
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "You… walk… loudly…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "I WAS TRYING TO BE QUIET ACTUALLY"
+    }
+  ],
+  "altar_awaken_west": [
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "Small… human…"
+    },
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "Carrying… borrowed fate…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Why does that sound like an insult and a prophecy at the same time"
+    },
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "Leave… or become… soil…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "...okay that was clearer than I expected."
+    }
+  ],
+  "relic_reward_west": [
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "Human… strong…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "You were kinda strong too ngl."
+    },
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "Sleep… again… I will…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Yeah bro take a nap."
+    },
+    {
+      "speaker": "Druid",
+      "voice": "cave4",
+      "text": "The guide… watches still…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Well that just happened."
+    },
+    {
+      "speaker": "Guidebook Page #4",
+      "voice": "notes",
+      "text": "The warlock watches the outsider constantly. The guide and the guided are already bound."
+    },
+    {
+      "speaker": "Guidebook Page #4",
+      "voice": "notes",
+      "text": "Each relic recovered brings the island closer to awakening. When all four relics unite…"
+    },
+    {
+      "speaker": "Guidebook Page #4",
+      "voice": "notes",
+      "text": "the island will remember its true master."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "...okay now I'm actually concerned."
+    }
+  ],
+  "phase_transition": [
+    {
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "Impossible… you dare…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "I just dared. Multiple times actually."
+    },
+    {
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "Then face my true power."
     }
   ],
   "warlock_intro": [
     {
-      "speaker": "Warlock",
+      "speaker": "The Warlock",
       "voice": "warlock",
-      "text": "Four relics dragged into one foolish pair of hands."
+      "text": "So you have finally gathered all the Relics."
     },
     {
       "speaker": "Barek",
       "voice": "mc",
-      "text": "I prefer brave, underpaid, and extremely confused."
+      "text": "...Why does this sound like I just completed a side quest I didn't agree to."
     },
     {
-      "speaker": "Warlock",
+      "speaker": "The Warlock",
       "voice": "warlock",
-      "text": "Then be confused no longer. This island ends with you."
+      "text": "You took longer than expected."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Bro I was fighting for my life out here."
+    }
+  ],
+  "warlock_defeated": [
+    {
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "Impossible…"
+    },
+    {
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "Defeated… by an e-bike victim…"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "LET IT GO BRO."
+    },
+    {
+      "speaker": "Enteng the Warlock",
+      "voice": "warlock",
+      "text": "Perhaps… Skill issue… this was…"
+    },
+    {
+      "speaker": "Final Guidebook Page",
+      "voice": "notes",
+      "text": "The identity of the warlock has been confirmed. The guide was never your ally."
+    },
+    {
+      "speaker": "Final Guidebook Page",
+      "voice": "notes",
+      "text": "The relics were never meant to save the island. The nightly attacks were engineered to power the seal beneath the cabin."
+    },
+    {
+      "speaker": "Final Guidebook Page",
+      "voice": "notes",
+      "text": "The one who summoned you… the one who guided you… the one who gave you the guidebook…"
+    },
+    {
+      "speaker": "Final Guidebook Page",
+      "voice": "notes",
+      "text": "ENTENG was the warlock."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "...WAIT NOW IT TELLS ME???"
+    },
+    {
+      "speaker": "Final Guidebook Page",
+      "voice": "notes",
+      "text": "Honestly we thought you figured it out sooner."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "BRO EVERYONE KNEW EXCEPT ME???"
     }
   ]
 }

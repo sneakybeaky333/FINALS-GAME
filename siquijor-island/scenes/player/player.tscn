@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/weapon.gd" id="2_weapon"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/player/xp_manager.gd" id="4_xp"]
 [ext_resource type="Script" path="res://scripts/player/upgrade_manager.gd" id="5_upgrade"]
 [ext_resource type="Texture2D" path="res://assets/imported/Tools.png" id="6_tools"]
-[ext_resource type="Texture2D" path="res://assets/sprites/sorted/characters/exported/ranger_mc.png" id="7_mc"]
 [ext_resource type="AudioStream" path="res://assets/sfx/character walk/Footsteps on gravel 2.wav" id="8_footsteps"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
@@ -41,12 +40,10 @@ blend_mode = 2
 texture = SubResource("GradientTexture2D_night_light")
 texture_scale = 3.6
 
-[node name="Visual" type="Sprite2D" parent="." unique_id=1287052644]
+[node name="Visual" type="AnimatedSprite2D" parent="." unique_id=1287052644]
 z_index = 1
 texture_filter = 1
-texture = ExtResource("7_mc")
 offset = Vector2(0, -18)
-hframes = 20
 
 [node name="Weapon" type="Node2D" parent="." unique_id=5001000001]
 position = Vector2(2, -22)

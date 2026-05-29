@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bvgh71s1ch3q3"
+path="res://.godot/imported/Spike_sprite.aseprite-0b26e7e589a213e9bf02de6331948020.res"
+
+[deps]
+
+source_file="res://assets/sprites/sorted/buildables/ase/Spike_sprite.aseprite"
+dest_files=["res://.godot/imported/Spike_sprite.aseprite-0b26e7e589a213e9bf02de6331948020.res"]
+
+[params]
+

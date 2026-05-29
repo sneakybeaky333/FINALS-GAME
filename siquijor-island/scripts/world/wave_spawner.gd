@@ -5,6 +5,8 @@ const SPAWN_RADIUS := 350.0
 const BASE_COUNT := 5
 const COUNT_PER_WAVE := 3
 
+const MINION_TYPES := ["slime", "bat", "fire", "green_slime"]
+
 var _wave := 0
 var _active := false
 
@@ -25,6 +27,7 @@ func _spawn_enemy() -> void:
 	var enemy := ENEMY_SCENE.instantiate()
 	get_parent().add_child(enemy)
 	enemy.global_position = pos
+	enemy.set_minion_type(MINION_TYPES[randi() % MINION_TYPES.size()])
 
 func _process(_delta: float) -> void:
 	if not _active:

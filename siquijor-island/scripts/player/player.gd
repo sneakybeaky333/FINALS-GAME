@@ -1,25 +1,50 @@
 extends CharacterBody2D
 
 var SPEED := 200.0
-var MAX_HP := 100
+var MAX_HP := 150
 var damage_reduction := 0.0
 const CONTACT_DAMAGE_RATE := 1.0
 const BANDAGE_HEAL := 30
 const BANDAGE_COST := 2
-const WALK_FRAME_RATE := 10.0
 const PROJECTILE_HURT_RADIUS := 7.0
+const LOW_HP_THRESHOLD := 0.3
+
+const _ANIM_FRAMES := {
+	"idle":       ["res://assets/sprites/sorted/characters/exported/barek/idle1.png","res://assets/sprites/sorted/characters/exported/barek/idle2.png","res://assets/sprites/sorted/characters/exported/barek/idle3.png","res://assets/sprites/sorted/characters/exported/barek/idle4.png"],
+	"walk":       ["res://assets/sprites/sorted/characters/exported/barek/walking1.png","res://assets/sprites/sorted/characters/exported/barek/walking2.png","res://assets/sprites/sorted/characters/exported/barek/walking3.png","res://assets/sprites/sorted/characters/exported/barek/walking4.png"],
+	"low_hp":     ["res://assets/sprites/sorted/characters/exported/barek/low hp idle1.png","res://assets/sprites/sorted/characters/exported/barek/low hp idle2.png","res://assets/sprites/sorted/characters/exported/barek/low hp idle3.png","res://assets/sprites/sorted/characters/exported/barek/low hp idle4.png"],
+	"talking":    ["res://assets/sprites/sorted/characters/exported/barek/talking1.png","res://assets/sprites/sorted/characters/exported/barek/talking2.png","res://assets/sprites/sorted/characters/exported/barek/talking3.png","res://assets/sprites/sorted/characters/exported/barek/talking4.png"],
+}
 
 var hp := MAX_HP
 var controls_locked := false
+var life_drain := false
+var adrenaline := false
 var _contact_timer := 0.0
 var _invincible_timer := 0.0
-var _walk_frame_time := 0.0
+var _talking := false
 
-@onready var visual: Sprite2D = $Visual
+const HIT_SFX := preload("res://assets/sfx/character walk/player_hit.wav")
+
+@onready var visual: AnimatedSprite2D = $Visual
 @onready var footstep_sfx: AudioStreamPlayer2D = $FootstepSfx
 
 func _ready() -> void:
 	add_to_group("player")
+	_build_sprite_frames()
+	visual.play("idle")
+
+func _build_sprite_frames() -> void:
+	var frames := SpriteFrames.new()
+	var speeds := {"idle": 6.0, "walk": 8.0, "low_hp": 5.0, "talking": 7.0}
+	for anim_name in _ANIM_FRAMES:
+		frames.add_animation(anim_name)
+		frames.set_animation_loop(anim_name, true)
+		frames.set_animation_speed(anim_name, speeds[anim_name])
+		for path in _ANIM_FRAMES[anim_name]:
+			if ResourceLoader.exists(path):
+				frames.add_frame(anim_name, load(path))
+	visual.sprite_frames = frames
 
 func _physics_process(delta: float) -> void:
 	if controls_locked:
@@ -44,20 +69,26 @@ func _physics_process(delta: float) -> void:
 		var col := get_slide_collision(i)
 		var body := col.get_collider()
 		if body and body.is_in_group("enemies") and _contact_timer <= 0.0:
-			take_damage(10)
+			take_damage(7)
 			_contact_timer = CONTACT_DAMAGE_RATE
 
-func _update_visual(input: Vector2, delta: float) -> void:
+func _update_visual(input: Vector2, _delta: float) -> void:
 	if not visual:
 		return
+	if _talking:
+		_play_anim("talking")
+		return
 	if input.length_squared() > 0.0:
-		_walk_frame_time += delta * WALK_FRAME_RATE
-		visual.frame = int(_walk_frame_time) % max(visual.hframes, 1)
 		if abs(input.x) > 0.01:
 			visual.flip_h = input.x < 0.0
+		_play_anim("walk")
 	else:
-		_walk_frame_time = 0.0
-		visual.frame = 0
+		var low_hp := float(hp) / float(MAX_HP) < LOW_HP_THRESHOLD
+		_play_anim("low_hp" if low_hp else "idle")
+
+func _play_anim(anim_name: String) -> void:
+	if visual.animation != anim_name:
+		visual.play(anim_name)
 
 func _update_footsteps(input: Vector2) -> void:
 	if not footstep_sfx:
@@ -88,6 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_controls_locked(locked: bool) -> void:
 	controls_locked = locked
+	_talking = locked
 	var weapon := get_node_or_null("Weapon")
 	if weapon:
 		weapon.controls_locked = locked
@@ -113,6 +145,7 @@ func take_damage(amount: int) -> void:
 	hp -= actual
 	hp = max(hp, 0)
 	get_node("../HUD").update_hp(hp, MAX_HP)
+	_flash_hit()
 	if hp <= 0:
 		var cave := get_node_or_null("/root/Cave")
 		if cave:
@@ -123,3 +156,16 @@ func take_damage(amount: int) -> void:
 				go.show_game_over()
 			else:
 				get_tree().reload_current_scene()
+
+func _flash_hit() -> void:
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = HIT_SFX
+	sfx.volume_db = -4.0
+	sfx.pitch_scale = randf_range(0.92, 1.08)
+	add_child(sfx)
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
+	visual.modulate = Color(1.5, 0.1, 0.1, 1.0)
+	await get_tree().create_timer(0.14).timeout
+	if is_instance_valid(self):
+		visual.modulate = Color.WHITE

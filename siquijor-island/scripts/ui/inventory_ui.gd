@@ -7,7 +7,6 @@ const ITEM_COLORS := {
 	"rock":  Color(0.6, 0.6, 0.6),
 	"herb":  Color(0.2, 0.8, 0.3),
 	"chest": Color(0.85, 0.7, 0.1),
-	"metal": Color(0.5, 0.6, 0.7),
 }
 
 @onready var slots_container: GridContainer = $Panel/VBox/Slots

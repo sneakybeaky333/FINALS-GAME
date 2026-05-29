@@ -4,8 +4,8 @@ signal phase_changed(phase: String)
 
 enum Phase { DAY, NIGHT }
 
-const DAY_DURATION := 30.0
-const NIGHT_DURATION := 20.0
+const DAY_DURATION := 180.0
+const NIGHT_DURATION := 120.0
 
 var current_phase: Phase = Phase.DAY
 var time_remaining: float = DAY_DURATION

@@ -1,9 +1,9 @@
 extends Area2D
 
 const UPGRADE_COSTS := [
-	{ "wood": 10, "metal": 2 },
-	{ "wood": 20, "metal": 5 },
-	{ "wood": 35, "metal": 10 },
+	{ "wood": 10, "rock": 2 },
+	{ "wood": 20, "rock": 5 },
+	{ "wood": 35, "rock": 10 },
 ]
 const RADIUS_BONUS := 120.0
 const MAX_TIER := 3

@@ -13,7 +13,7 @@ script = ExtResource("1_miniboss")
 color = Color(0.7, 0.1, 0.7, 1)
 polygon = PackedVector2Array(-18, -18, 18, -18, 18, 18, -18, 18)
 
-[node name="SpriteVisual" type="Sprite2D" parent="."]
+[node name="SpriteVisual" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.72, 0.72)
 texture_filter = 1
 centered = true

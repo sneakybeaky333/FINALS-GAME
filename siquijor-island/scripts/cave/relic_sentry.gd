@@ -3,7 +3,7 @@ extends StaticBody2D
 const PROJECTILE_SCENE := preload("res://scenes/projectile/projectile.tscn")
 const DEATH_BURST_SCENE := preload("res://scenes/effects/death_burst.tscn")
 const DEATH_SFX := preload("res://assets/sfx/enemies/cave enemies death.wav")
-const MAX_HP := 28
+const MAX_HP := 45
 
 signal defeated
 
@@ -16,11 +16,44 @@ var _pattern_phase := 0.0
 var _dead := false
 var _encounter_active := false
 
+const CAVE_MINION_TYPES := {
+	"north": "slime",
+	"east": "bat",
+	"south": "fire",
+	"west": "green_slime",
+}
+const MINION_FRAME_PATHS := {
+	"slime": ["res://assets/sprites/minions/MIn_Slime1.png","res://assets/sprites/minions/MIn_Slime2.png","res://assets/sprites/minions/MIn_Slime3.png","res://assets/sprites/minions/MIn_Slime4.png","res://assets/sprites/minions/MIn_Slime5.png","res://assets/sprites/minions/MIn_Slime6.png"],
+	"bat": ["res://assets/sprites/minions/MIn_Bat1.png","res://assets/sprites/minions/MIn_Bat2.png","res://assets/sprites/minions/MIn_Bat3.png","res://assets/sprites/minions/MIn_Bat4.png","res://assets/sprites/minions/MIn_Bat5.png","res://assets/sprites/minions/MIn_Bat6.png"],
+	"fire": ["res://assets/sprites/minions/Min_FireElement1.png","res://assets/sprites/minions/Min_FireElement2.png","res://assets/sprites/minions/Min_FireElement3.png","res://assets/sprites/minions/Min_FireElement4.png","res://assets/sprites/minions/Min_FireElement5.png","res://assets/sprites/minions/Min_FireElement6.png"],
+	"green_slime": ["res://assets/sprites/minions/MIn_GreenSlime1.png","res://assets/sprites/minions/MIn_GreenSlime2.png","res://assets/sprites/minions/MIn_GreenSlime3.png","res://assets/sprites/minions/MIn_GreenSlime4.png","res://assets/sprites/minions/MIn_GreenSlime5.png","res://assets/sprites/minions/MIn_GreenSlime6.png"],
+}
+
 @onready var body_visual: Polygon2D = $Body
+@onready var sprite_visual: AnimatedSprite2D = $SpriteVisual
 
 func _ready() -> void:
 	add_to_group("enemies")
 	_apply_profile_visuals()
+	_setup_sprite()
+
+func _setup_sprite() -> void:
+	var type_name: String = CAVE_MINION_TYPES.get(cave_profile, "")
+	if type_name == "" or not MINION_FRAME_PATHS.has(type_name):
+		return
+	var paths: Array = MINION_FRAME_PATHS[type_name]
+	var frames := SpriteFrames.new()
+	frames.add_animation("walk")
+	frames.set_animation_loop("walk", true)
+	frames.set_animation_speed("walk", 8.0)
+	for path in paths:
+		if ResourceLoader.exists(path):
+			frames.add_frame("walk", load(path))
+	if frames.get_frame_count("walk") > 0:
+		sprite_visual.sprite_frames = frames
+		sprite_visual.play("walk")
+		sprite_visual.visible = true
+		body_visual.visible = false
 
 func activate_encounter() -> void:
 	if _encounter_active or _dead:
@@ -41,6 +74,8 @@ func take_damage(amount: int) -> void:
 		call_deferred("queue_free")
 		return
 	body_visual.color = Color(1.0, 0.78, 0.78, 1.0)
+	if sprite_visual.visible:
+		sprite_visual.modulate = Color(1.0, 0.5, 0.5, 1.0)
 	var tree := get_tree()
 	if tree == null:
 		return
@@ -75,122 +110,64 @@ func setup_profile(profile_id: String, index: int, room_rect: Rect2, altar_pos: 
 	altar_position = altar_pos
 	if is_node_ready():
 		_apply_profile_visuals()
+		_setup_sprite()
 
 func _primary_rate() -> float:
 	match cave_profile:
-		"north":
-			return 1.45
-		"east":
-			return 1.1
-		"south":
-			return 1.25
-		"west":
-			return 1.5
-		_:
-			return 1.35
+		"north":  return 2.2
+		"east":   return 1.8
+		"south":  return 2.0
+		"west":   return 2.2
+		_:        return 2.0
 
 func _secondary_rate() -> float:
 	match cave_profile:
-		"north":
-			return 2.45
-		"east":
-			return 2.0
-		"south":
-			return 2.25
-		"west":
-			return 2.1
-		_:
-			return 2.2
+		"north":  return 4.0
+		"east":   return 3.4
+		"south":  return 3.6
+		"west":   return 3.8
+		_:        return 3.6
 
 func _fire_primary_pattern() -> void:
 	match cave_profile:
-		"north":
-			_fire_aimed_fan(3, 0.22, 9, 225.0)
-		"east":
-			_fire_alternating_spread()
-		"south":
-			_fire_side_lane()
-		"west":
-			_fire_petal_burst()
+		"north": _fire_aimed_fan(2, 0.24, 8, 210.0)
+		"east":  _fire_aimed_fan(2, 0.18, 8, 240.0)
+		"south": _fire_aimed_fan(3, 0.20, 8, 245.0)
+		"west":  _fire_aimed_fan(2, 0.26, 7, 215.0)
 
 func _fire_secondary_pattern() -> void:
 	match cave_profile:
-		"north":
-			_fire_guardian_ring(6, 7, 205.0)
-		"east":
-			_fire_guardian_ring(5, 8, 220.0)
-		"south":
-			_fire_diagonal_sweep()
-		"west":
-			_fire_aimed_fan(2, 0.18, 8, 230.0)
+		"north": _fire_guardian_ring(4, 6, 195.0)
+		"east":  _fire_guardian_ring(4, 7, 210.0)
+		"south": _fire_diagonal_sweep()
+		"west":  _fire_guardian_ring(3, 6, 200.0)
 
 func _fire_aimed_fan(count: int, spread: float, orb_damage: int, speed: float) -> void:
-	if not _is_active():
-		return
+	if not _is_active(): return
 	var player := get_tree().get_first_node_in_group("player")
-	if not player:
-		return
+	if not player: return
 	var base_dir: Vector2 = (player.global_position - global_position).normalized()
 	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.25)
 	var middle := (count - 1) * 0.5
 	for i in count:
-		var angle := (float(i) - middle) * spread
-		_spawn_orb(base_dir.rotated(angle), orb_damage, speed)
-	_restore_visual_flash()
-
-func _fire_alternating_spread() -> void:
-	if not _is_active():
-		return
-	var player := get_tree().get_first_node_in_group("player")
-	if not player:
-		return
-	var base_dir: Vector2 = (player.global_position - global_position).normalized()
-	var bias := -0.16 if guardian_index % 2 == 0 else 0.16
-	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.25)
-	for angle in [bias - 0.12, bias, bias + 0.12]:
-		_spawn_orb(base_dir.rotated(angle), 8, 240.0)
-	_restore_visual_flash()
-
-func _fire_side_lane() -> void:
-	if not _is_active():
-		return
-	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.2)
-	var side_sign := signf(global_position.x - altar_position.x)
-	if side_sign == 0.0:
-		side_sign = -1.0 if guardian_index % 2 == 0 else 1.0
-	var base_dir := Vector2.LEFT if side_sign > 0.0 else Vector2.RIGHT
-	for angle in [-0.14, 0.0, 0.14]:
-		_spawn_orb(base_dir.rotated(angle), 9, 250.0)
-	_restore_visual_flash()
-
-func _fire_petal_burst() -> void:
-	if not _is_active():
-		return
-	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.2)
-	var count := 5
-	for i in count:
-		var angle := _pattern_phase + (TAU / count) * i
-		_spawn_orb(Vector2.RIGHT.rotated(angle), 8, 215.0)
-	_pattern_phase += 0.25
+		_spawn_orb(base_dir.rotated((float(i) - middle) * spread), orb_damage, speed)
 	_restore_visual_flash()
 
 func _fire_guardian_ring(count: int, orb_damage: int, speed: float) -> void:
-	if not _is_active():
-		return
+	if not _is_active(): return
 	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.3)
 	for i in count:
 		var angle := _pattern_phase + (TAU / count) * i
 		_spawn_orb(Vector2.RIGHT.rotated(angle), orb_damage, speed)
-	_pattern_phase += 0.22
+	_pattern_phase += 0.28
 	_restore_visual_flash()
 
 func _fire_diagonal_sweep() -> void:
-	if not _is_active():
-		return
+	if not _is_active(): return
 	body_visual.color = GameState.cave_theme_color(cave_profile).lightened(0.25)
 	var toward_center := (altar_position - global_position).normalized()
-	for angle in [-0.2, 0.0, 0.2]:
-		_spawn_orb(toward_center.rotated(angle), 8, 235.0)
+	for angle in [-0.22, 0.0, 0.22]:
+		_spawn_orb(toward_center.rotated(angle), 7, 220.0)
 	_restore_visual_flash()
 
 func _spawn_orb(dir: Vector2, orb_damage: int, speed: float) -> void:
@@ -235,6 +212,8 @@ func _play_death_sfx() -> void:
 func _apply_profile_visuals() -> void:
 	var theme := GameState.cave_theme_color(cave_profile)
 	body_visual.color = theme.darkened(0.15)
+	if sprite_visual.visible:
+		sprite_visual.modulate = Color.WHITE
 
 func _is_active() -> bool:
 	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead and _encounter_active

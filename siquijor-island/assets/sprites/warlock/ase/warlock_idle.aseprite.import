@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dvybxq12np7yw"
+path="res://.godot/imported/warlock_idle.aseprite-591fed69a21548a880a968b7ddaa8a65.res"
+
+[deps]
+
+source_file="res://assets/sprites/warlock/ase/warlock_idle.aseprite"
+dest_files=["res://.godot/imported/warlock_idle.aseprite-591fed69a21548a880a968b7ddaa8a65.res"]
+
+[params]
+

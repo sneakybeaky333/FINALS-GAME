@@ -19,7 +19,6 @@ const CHEST_OPEN_SFX := preload("res://assets/sfx/chest/open sfx.mp3")
 @onready var night_vignette_overlay: ColorRect = $NightVignette/Overlay
 
 const TENT_POSITION := Vector2(0, 0)
-const WARLOCK_P1_SCENE := preload("res://scenes/warlock/warlock_p1.tscn")
 const MAP_HALF := 800.0
 const TENT_CLEAR_RADIUS := 150.0
 const COLLISION_MARKER_ATLAS := Vector2i(0, 0)
@@ -36,8 +35,6 @@ const BLOCKED_TERRAIN_ROWS := {
 }
 
 var _night_count := 0
-var _warlock_active := false
-var _phase2_transition_started := false
 var _iso_spawn_cells: Array[Vector2i] = []
 var _night_vignette_strength := 0.0
 
@@ -45,6 +42,9 @@ func _process(_delta: float) -> void:
 	_update_night_vignette_center()
 
 func _ready() -> void:
+	add_to_group("world_root")
+	_setup_ocean_background()
+	MusicManager.play("day")
 	_night_count = GameState.night_count
 	if GameState.has_saved_player:
 		GameState.load_player(player)
@@ -59,6 +59,7 @@ func _ready() -> void:
 	day_night_timer.phase_changed.connect(_on_phase_changed)
 	hud.connect_day_night(day_night_timer)
 	hud.connect_build_manager(building_manager)
+	building_manager.build_mode_changed.connect(_on_build_placed)
 	_update_night_filter("day", true)
 	if GameState.pending_intro_objective:
 		GameState.pending_intro_objective = false
@@ -69,9 +70,23 @@ func _ready() -> void:
 	player.get_node("XPManager").leveled_up.connect(_on_leveled_up)
 
 func _randomize_resource_nodes() -> void:
+	var near_tree_count := 0
 	for node in resource_nodes.get_children():
-		node.global_position = _random_map_pos()
+		if node.resource_type == 0 and near_tree_count < 3:
+			node.global_position = _near_base_pos(180.0, 340.0)
+			near_tree_count += 1
+		else:
+			node.global_position = _random_map_pos()
 	_save_resource_positions()
+
+func _near_base_pos(min_dist: float, max_dist: float) -> Vector2:
+	for _attempt in 60:
+		var angle := randf() * TAU
+		var dist := randf_range(min_dist, max_dist)
+		var pos := Vector2(cos(angle), sin(angle)) * dist
+		if pos.length() >= TENT_CLEAR_RADIUS:
+			return pos
+	return Vector2(randf_range(-max_dist, max_dist), randf_range(-max_dist, max_dist))
 
 func _restore_or_randomize_resource_nodes() -> void:
 	if _can_restore_resource_positions():
@@ -166,18 +181,26 @@ func _random_map_pos() -> Vector2:
 func _on_phase_changed(phase: String) -> void:
 	_update_night_filter(phase)
 	if phase == "night":
+		MusicManager.play("night")
 		_clear_enemies()
 		player.global_position = TENT_POSITION
 		player.set_invincible(2.0)
 		_night_count += 1
 		wave_spawner.start_wave(_night_count)
 		hud.update_wave(_night_count)
-		if _warlock_active:
-			_spawn_warlock_p1()
+		# Advance from build step to survive-night step
+		if GameState.quest_step == 1:
+			var bm := building_manager
+			if bm and bm.has_method("base_build_status") and bm.base_build_status()["ready"]:
+				GameState.quest_step = 2
 	elif phase == "day":
+		MusicManager.play("day")
 		_clear_enemies()
 		GameState.days_survived += 1
 		hud.update_day(GameState.days_survived)
+		# Advance from survive-night step to collect relics step
+		if GameState.quest_step == 2:
+			GameState.quest_step = 3
 
 func _update_night_filter(phase: String, instant := false) -> void:
 	if night_modulate == null or player_night_light == null or night_vignette_layer == null:
@@ -237,31 +260,14 @@ func _clear_enemies() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		e.queue_free()
 
-func _spawn_warlock_p1() -> void:
-	var boss := WARLOCK_P1_SCENE.instantiate()
-	add_child(boss)
-	boss.global_position = Vector2(500, 500)
-	boss.phase1_defeated.connect(_on_warlock_p1_defeated)
-
-func _on_warlock_p1_defeated() -> void:
-	if _phase2_transition_started:
-		return
-	_phase2_transition_started = true
-	GameState.save_player(player)
-	call_deferred("_enter_warlock_arena")
-
-func _enter_warlock_arena() -> void:
-	get_tree().change_scene_to_file("res://scenes/warlock/arena.tscn")
-
-func activate_warlock() -> void:
-	_warlock_active = true
-	hud.show_warning("THE WARLOCK COMES AT NIGHTFALL!")
 
 func _on_wave_cleared(_wave: int) -> void:
 	player.get_node("XPManager").add_xp(50)
 	if GameState.hp_debuff:
 		GameState.clear_hp_debuff()
 		player.MAX_HP = GameState.player_max_hp
+	if day_night_timer.has_method("skip_to_morning"):
+		day_night_timer.skip_to_morning()
 
 func _on_leveled_up(level: int) -> void:
 	var upgrade_mgr := player.get_node("UpgradeManager")
@@ -269,12 +275,28 @@ func _on_leveled_up(level: int) -> void:
 	level_up_screen.show_choices(choices, upgrade_mgr)
 	hud.show_level(level)
 
+func _on_build_placed(_active: bool, _type_name: String, _details: String = "") -> void:
+	if GameState.quest_step != 1:
+		return
+	if building_manager.base_build_status()["ready"]:
+		GameState.quest_step = 2
+
+func _check_gather_quest() -> void:
+	if GameState.quest_step != 0:
+		return
+	var inv := player.get_node_or_null("Inventory")
+	if inv == null:
+		return
+	if inv.get_count("wood") >= 5 and inv.get_count("rock") >= 3:
+		GameState.quest_step = 1
+
 func _on_resource_gathered(type: int, amount: int, source_node: Node2D) -> void:
 	if type == 3:
 		_open_chest(source_node.global_position)
 		return
 	var item_type := _type_to_string(type)
 	var added: int = player.get_node("Inventory").add_item(item_type, amount)
+	_check_gather_quest()
 	if added > 0:
 		_spawn_collect_fly(
 			GameState.make_item_texture(item_type),
@@ -298,7 +320,7 @@ func _open_chest(source_position: Vector2) -> void:
 			["wood",  randi_range(2, 5)],
 			["rock",  randi_range(1, 3)],
 			["herb",  randi_range(1, 3)],
-			["metal", randi_range(1, 2)],
+			["rock", randi_range(1, 2)],
 		]
 		loot.shuffle()
 		var dropped: Array[String] = []
@@ -316,7 +338,7 @@ func _type_to_string(type: int) -> String:
 		1: return "rock"
 		2: return "herb"
 		3: return "chest"
-		4: return "metal"
+		4: return "rock"
 	return "unknown"
 
 func _spawn_collect_fly(texture: Texture2D, source_position: Vector2, count: int, icon_scale: Vector2) -> void:
@@ -333,6 +355,31 @@ func _spawn_collect_fly(texture: Texture2D, source_position: Vector2, count: int
 			Color.WHITE,
 			float(i) * 0.04
 		)
+
+func _setup_ocean_background() -> void:
+	# Replace the existing background polygon with a large ocean-colored one
+	var bg := get_node_or_null("Background")
+	if bg and bg is Polygon2D:
+		(bg as Polygon2D).color = Color(0.08, 0.38, 0.62, 1.0)
+		(bg as Polygon2D).polygon = PackedVector2Array([
+			Vector2(-8000, -8000), Vector2(8000, -8000),
+			Vector2(8000, 8000), Vector2(-8000, 8000)
+		])
+	# Add shimmer strips to suggest water movement
+	for i in 6:
+		var strip := Polygon2D.new()
+		var sx := randf_range(-6000.0, 6000.0)
+		var sy := randf_range(-6000.0, 6000.0)
+		strip.polygon = PackedVector2Array([
+			Vector2(sx, sy), Vector2(sx + randf_range(200, 600), sy),
+			Vector2(sx + randf_range(200, 600), sy + 6), Vector2(sx, sy + 6)
+		])
+		strip.color = Color(0.4, 0.72, 0.9, 0.18)
+		strip.z_index = -99
+		add_child(strip)
+		var tween := create_tween().set_loops()
+		tween.tween_property(strip, "modulate:a", 0.0, randf_range(1.5, 3.0))
+		tween.tween_property(strip, "modulate:a", 1.0, randf_range(1.5, 3.0))
 
 func _play_world_sfx(stream: AudioStream, source_position: Vector2, volume_db: float = -3.0) -> void:
 	if stream == null:

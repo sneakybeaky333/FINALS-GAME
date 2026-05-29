@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ckml4axbi58q3"
+path="res://.godot/imported/MB_Manananggal.aseprite-c52ff4c4c74df9135a45ac1e759076f7.res"
+
+[deps]
+
+source_file="res://assets/sprites/minibosses/ase/MB_Manananggal.aseprite"
+dest_files=["res://.godot/imported/MB_Manananggal.aseprite-c52ff4c4c74df9135a45ac1e759076f7.res"]
+
+[params]
+

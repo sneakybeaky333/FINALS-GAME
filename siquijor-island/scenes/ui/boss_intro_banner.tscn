@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/boss_intro_banner.gd" id="1_banner"]
+[ext_resource type="FontFile" path="res://assets/fonts/Minecraft.ttf" id="2_font"]
 
 [node name="BossIntroBanner" type="CanvasLayer"]
 visible = false
@@ -52,7 +53,8 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 4
 theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 34
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 36
 text = "SLIME
 KING"
 autowrap_mode = 0
@@ -67,6 +69,7 @@ theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 text = "SHRINE AWAKENS"
 

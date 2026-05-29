@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dmgmcaft157fg"
+path="res://.godot/imported/warlock_movements.aseprite-67121b13ccc81bc04355b5a9da66f53d.res"
+
+[deps]
+
+source_file="res://assets/sprites/warlock/ase/warlock_movements.aseprite"
+dest_files=["res://.godot/imported/warlock_movements.aseprite-67121b13ccc81bc04355b5a9da66f53d.res"]
+
+[params]
+

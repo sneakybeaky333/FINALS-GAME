@@ -1,0 +1,82 @@
+[gd_resource type="SpriteFrames" load_steps=20 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame1.png" id="1_f1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame2.png" id="2_f2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame3.png" id="3_f3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame4.png" id="4_f4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame5.png" id="5_f5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame6.png" id="6_f6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame7.png" id="7_f7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame8.png" id="8_f8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame9.png" id="9_f9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame10.png" id="10_f10"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame11.png" id="11_f11"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame12.png" id="12_f12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame13.png" id="13_f13"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame14.png" id="14_f14"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame15.png" id="15_f15"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame16.png" id="16_f16"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame17.png" id="17_f17"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background/ocean_frame18.png" id="18_f18"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_f3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_f4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_f5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_f6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_f7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_f8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_f9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_f10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_f11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_f12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_f13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_f14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_f15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_f16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_f17")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_f18")
+}],
+"loop": true,
+"name": &"ocean",
+"speed": 10.0
+}]

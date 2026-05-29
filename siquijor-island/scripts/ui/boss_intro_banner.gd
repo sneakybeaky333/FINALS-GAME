@@ -65,9 +65,18 @@ func _card_color(accent: Color) -> Color:
 	return color
 
 func _apply_boss_texture(texture: Texture2D, region: Rect2) -> void:
+	var art_scale := Vector2.ONE
+	if texture != null:
+		var texture_size := region.size if region != Rect2() else texture.get_size()
+		var longest_side := maxf(texture_size.x, texture_size.y)
+		if longest_side > 0.0:
+			var target_size := 74.0 if longest_side <= 24.0 else 96.0
+			var fit_scale := clampf(target_size / longest_side, 1.0, 5.0)
+			art_scale = Vector2(fit_scale, fit_scale)
 	for sprite in [boss_sprite, boss_sprite_shadow]:
 		sprite.texture = texture
 		sprite.region_enabled = region != Rect2()
 		if sprite.region_enabled:
 			sprite.region_rect = region
+		sprite.scale = art_scale
 		sprite.visible = texture != null

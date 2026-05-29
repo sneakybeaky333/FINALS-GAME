@@ -7,10 +7,17 @@ var amount := 1
 
 @onready var label: Label = $Label
 @onready var visual: Polygon2D = $Visual
+@onready var sprite_visual: Sprite2D = $SpriteVisual
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	label.text = "%dx %s" % [amount, item_type]
+	var texture := GameState.make_item_texture(item_type)
+	if texture != null:
+		sprite_visual.texture = texture
+		sprite_visual.visible = true
+	else:
+		visual.visible = true
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):

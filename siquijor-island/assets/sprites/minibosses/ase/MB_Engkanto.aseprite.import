@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://b86egtlxgf6nw"
+path="res://.godot/imported/MB_Engkanto.aseprite-53a7d0567262ddb9094ebfb9c00fc16c.res"
+
+[deps]
+
+source_file="res://assets/sprites/minibosses/ase/MB_Engkanto.aseprite"
+dest_files=["res://.godot/imported/MB_Engkanto.aseprite-53a7d0567262ddb9094ebfb9c00fc16c.res"]
+
+[params]
+

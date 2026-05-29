@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://c5eexchduoxpe"
+path="res://.godot/imported/MIn_GreenSlime.aseprite-fc9fe819120bbf0f4bce7bfa7f862c1a.res"
+
+[deps]
+
+source_file="res://assets/sprites/minions/MIn_GreenSlime.aseprite"
+dest_files=["res://.godot/imported/MIn_GreenSlime.aseprite-fc9fe819120bbf0f4bce7bfa7f862c1a.res"]
+
+[params]
+

@@ -1,8 +1,8 @@
 extends Node
 
 # Persists across scene changes
-var player_hp := 100
-var player_max_hp := 100
+var player_hp := 150
+var player_max_hp := 150
 var player_speed := 200.0
 var player_damage_reduction := 0.0
 var inventory := {}
@@ -15,6 +15,7 @@ var weapon_extra_projectiles := 0
 var night_count := 0
 var days_survived := 1
 var relics := 0
+var warlock_defeated := false
 var inventory_max_slots := 15
 var inventory_max_stack := 64
 var hp_debuff := false
@@ -26,6 +27,8 @@ var has_saved_player := false
 var intro_seen := false
 var pending_intro_objective := false
 var resource_positions := {}
+# Quest steps: 0=gather, 1=build base, 2=survive night, 3=collect relics
+var quest_step := 0
 
 const TOOLS_TEXTURE := preload("res://assets/imported/Tools.png")
 const RELICS_TEXTURE := preload("res://assets/imported/relics_sprites.png")
@@ -139,8 +142,8 @@ func should_play_intro() -> bool:
 
 func reset_run(reset_intro := false) -> void:
 	has_saved_player = false
-	player_hp = 100
-	player_max_hp = 100
+	player_hp = 150
+	player_max_hp = 150
 	player_speed = 200.0
 	player_damage_reduction = 0.0
 	relics = 0
@@ -162,6 +165,7 @@ func reset_run(reset_intro := false) -> void:
 	current_cave_id = ""
 	return_scene = "res://scenes/world/world.tscn"
 	pending_intro_objective = false
+	quest_step = 0
 	if reset_intro:
 		intro_seen = false
 
@@ -250,7 +254,7 @@ func make_item_texture(item_type: String) -> Texture2D:
 			region = Rect2(0, 16, 16, 16)
 		"herb":
 			region = Rect2(16, 16, 16, 16)
-		"metal":
+
 			region = Rect2(0, 16, 16, 16)
 		_:
 			return null

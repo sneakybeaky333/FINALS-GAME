@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="FontFile" path="res://assets/fonts/Minecraft.ttf" id="2_font"]
@@ -41,6 +41,17 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bg"]
+bg_color = Color(0.06, 0.06, 0.08, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.3, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_fill"]
+bg_color = Color(0.18, 0.78, 0.22, 1)
 
 [node name="HUD" type="CanvasLayer" unique_id=1090524747]
 layer = 50
@@ -146,7 +157,7 @@ anchor_right = 1.0
 offset_left = -276.0
 offset_top = 12.0
 offset_right = -12.0
-offset_bottom = 62.0
+offset_bottom = 80.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="HPLabel" type="Label" parent="Root/StatusPanel" unique_id=7001000009]
@@ -174,15 +185,26 @@ offset_right = 240.0
 offset_bottom = 11.0
 color = Color(0.82, 0.08, 0.1, 1)
 
+[node name="AmmoLabel" type="Label" parent="Root/StatusPanel"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 50.0
+offset_right = 252.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "AMMO 7/7"
+
 [node name="ObjectivePanel" type="Panel" parent="Root"]
 layout_mode = 0
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -276.0
-offset_top = 70.0
+offset_top = 92.0
 offset_right = -12.0
-offset_bottom = 132.0
+offset_bottom = 154.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_objective")
 
 [node name="ObjectiveTitle" type="Label" parent="Root/ObjectivePanel"]
@@ -247,3 +269,60 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
+
+[node name="BossHPBar" type="Control" parent="Root"]
+visible = false
+layout_mode = 0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -52.0
+offset_right = 360.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BG" type="Panel" parent="Root/BossHPBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_bg")
+
+[node name="FillBG" type="Panel" parent="Root/BossHPBar"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+anchor_right = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hp_bg")
+
+[node name="Fill" type="Panel" parent="Root/BossHPBar"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+anchor_right = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_fill")
+
+[node name="NameLabel" type="Label" parent="Root/BossHPBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Boss"
+horizontal_alignment = 1
+vertical_alignment = 1

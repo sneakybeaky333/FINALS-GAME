@@ -1,5 +1,7 @@
 extends Area2D
 
+const ALTAR_TEXTURE := preload("res://assets/sprites/cave/altar.png")
+
 const GEM_POSITIONS := {
 	"north": Vector2(0, -18),
 	"east": Vector2(18, 0),
@@ -18,8 +20,17 @@ var _player_inside := false
 func _ready() -> void:
 	var shape := _find_or_create_collision_shape()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(48, 48)
+	rect.size = Vector2(120, 120)
 	shape.shape = rect
+	# Replace placeholder polygon with the altar sprite
+	if visual:
+		visual.visible = false
+	var altar_sprite := Sprite2D.new()
+	altar_sprite.texture = ALTAR_TEXTURE
+	altar_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	altar_sprite.scale = Vector2(0.1, 0.1)
+	altar_sprite.z_index = 1
+	add_child(altar_sprite)
 	_setup_relic_display()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -59,8 +70,10 @@ func _try_activate() -> void:
 	if GameState.relics < 4:
 		return
 	_activated = true
-	var world: Node = get_node("/root/World")
-	world.activate_warlock()
+	var p := get_tree().get_first_node_in_group("player")
+	if p:
+		GameState.save_player(p)
+	get_tree().change_scene_to_file("res://scenes/cutscene/warlock_cutscene.tscn")
 
 func _setup_relic_display() -> void:
 	for cave_id in GEM_POSITIONS.keys():

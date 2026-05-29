@@ -1,0 +1,11 @@
+{
+  "next_scene": "res://scenes/ui/outro_screen.tscn",
+  "clips": [
+    {
+      "video": "res://assets/video/cutscenes/earth/return_to_earth.ogv",
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Why did I cross the road again?"
+    }
+  ]
+}

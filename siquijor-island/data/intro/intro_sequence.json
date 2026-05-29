@@ -31,6 +31,21 @@
       "text": "Ugh... where am I?"
     },
     {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Ah you! Came from a different reality you are."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "A soul adrift, wandering came channeled in this very vessel. You smell of a sky I have never read."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Chosen one, you are."
+    },
+    {
       "speaker": "Barek",
       "voice": "barek",
       "text": "Who the heck is this weirdo? Why is he talking like Yoda?"
@@ -43,47 +58,77 @@
     {
       "speaker": "Wizard Enteng",
       "voice": "enteng",
-      "text": "Enteng, I am. Last sorcerer of this island... mostly."
+      "text": "Enteng, call me you may. A great mage of vast magnitude, once I was."
     },
     {
       "speaker": "Wizard Enteng",
       "voice": "enteng",
-      "text": "Summoned you, I did. Needed a champion, the island did."
+      "text": "Rise, I made the oceans. Fall, the mountains did! With the most malevolent creatures of this island, peace I made."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Diminished, however, my sorcery has become. Incapable of protecting this island, now I am."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Summoned you for this reason, I have!"
     },
     {
       "speaker": "Barek",
       "voice": "barek",
-      "text": "You summoned me? Why me?"
+      "text": "Me? Why me? I am no one. I'm just a guy."
     },
     {
       "speaker": "Wizard Enteng",
       "voice": "enteng",
-      "text": "Best available, you were. Disappointing, this is, but workable."
-    },
-    {
-      "speaker": "Wizard Enteng",
-      "voice": "enteng",
-      "text": "Take this guidebook, a starter kit, and what courage you can find."
-    },
-    {
-      "speaker": "Wizard Enteng",
-      "voice": "enteng",
-      "text": "The cabin in the woods, protect it you must. Each night, evil comes."
-    },
-    {
-      "speaker": "Wizard Enteng",
-      "voice": "enteng",
-      "text": "Four relics sleep in four caves. Their pages will reveal the Warlock."
+      "text": "Greatly diminished, my magic is, as I have said. The best I can get, you are. Considerably disappointing, this is."
     },
     {
       "speaker": "Barek",
       "voice": "barek",
-      "text": "So I got reincarnated as a supernatural investigator... great."
+      "text": "HEY!!"
     },
     {
       "speaker": "Wizard Enteng",
       "voice": "enteng",
-      "text": "Good luck out there, kid."
+      "text": "Worry not. In your quest I shall grant you a guidebook, an item of your choice, as well as a starter kit. Not bad eh?"
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Seems great. What is my mission?"
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "You are to protect the cabin in the middle of the woods. Some elements are real frustrating dude!"
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Every night you and the cabin will be attacked by them. You must protect it with all your might."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Who the hell wrote his dialogues? Why is he so inconsistent."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Also I need to warn you — there is a warlock protecting these evil elements."
+    },
+    {
+      "speaker": "Barek",
+      "voice": "barek",
+      "text": "Of course there is."
+    },
+    {
+      "speaker": "Wizard Enteng",
+      "voice": "enteng",
+      "text": "Good luck out there, kid!"
     }
   ]
 }

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://duaefahkdsnsq"
+path="res://.godot/imported/day music.mp3-02d1d7254298d89ea26d1057949d6494.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/music/day music.mp3"
+dest_files=["res://.godot/imported/day music.mp3-02d1d7254298d89ea26d1057949d6494.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ddharwua2algp"
+path="res://.godot/imported/chest.aseprite-aa18a841bbd5be38ee6ded7a08d06c2d.res"
+
+[deps]
+
+source_file="res://assets/sprites/wael/ase/chest.aseprite"
+dest_files=["res://.godot/imported/chest.aseprite-aa18a841bbd5be38ee6ded7a08d06c2d.res"]
+
+[params]
+

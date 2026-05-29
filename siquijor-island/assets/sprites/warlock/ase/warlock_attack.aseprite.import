@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bsqmofoili8a3"
+path="res://.godot/imported/warlock_attack.aseprite-300673147ccf8a9d2130b8d49f469a1d.res"
+
+[deps]
+
+source_file="res://assets/sprites/warlock/ase/warlock_attack.aseprite"
+dest_files=["res://.godot/imported/warlock_attack.aseprite-300673147ccf8a9d2130b8d49f469a1d.res"]
+
+[params]
+

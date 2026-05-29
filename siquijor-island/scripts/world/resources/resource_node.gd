@@ -6,6 +6,7 @@ const TOOLS_TEXTURE := preload("res://assets/imported/Tools.png")
 const WAEL_TREE_TEXTURE := preload("res://assets/sprites/wael/exported/tree_sprite.png")
 const WAEL_BUSH_TEXTURE := preload("res://assets/sprites/wael/exported/bush_sprite.png")
 const WAEL_CHEST_TEXTURE := preload("res://assets/sprites/wael/exported/treasure_chest.png")
+const WAEL_CHEST_OPEN_TEXTURE := preload("res://assets/sprites/wael/exported/treasure_chest_open.png")
 const FULL_SPRITE_TEXTURES := {
 	ResourceType.WOOD: WAEL_TREE_TEXTURE,
 	ResourceType.HERB: WAEL_BUSH_TEXTURE,
@@ -55,7 +56,7 @@ const HITS_REQUIRED := {
 const GATHER_AMOUNTS := {
 	ResourceType.WOOD: 3, ResourceType.ROCK: 2,
 	ResourceType.HERB: 2, ResourceType.CHEST: 1,
-	ResourceType.METAL: 1,
+	ResourceType.METAL: 1,  # drops "rock"
 }
 const INTERACT_RANGE := 80.0
 const RESET_TIME := 2.5
@@ -107,7 +108,11 @@ func _process(delta: float) -> void:
 			_depleted = false
 			_hits = 0
 			collision_shape.disabled = false
-			_active_visual.visible = true
+			if resource_type == ResourceType.CHEST:
+				sprite_visual.texture = WAEL_CHEST_TEXTURE
+				sprite_visual.modulate = Color.WHITE
+			else:
+				_active_visual.visible = true
 			_active_visual.scale = _base_visual_scale()
 			_set_visual_damage_pct(0.0)
 			_play_respawn_pop()
@@ -168,7 +173,11 @@ func _hit() -> void:
 		_depleted = true
 		_respawn_timer = respawn_time
 		collision_shape.disabled = true
-		_active_visual.visible = false
+		if resource_type == ResourceType.CHEST:
+			sprite_visual.texture = WAEL_CHEST_OPEN_TEXTURE
+			sprite_visual.modulate = Color(1.0, 1.0, 1.0, 0.55)
+		else:
+			_active_visual.visible = false
 		prompt.visible = false
 		progress_bar_bg.visible = false
 		progress_bar.visible = false

@@ -1,7 +1,18 @@
 extends CharacterBody2D
 
-const MAX_HP := 180
+const MAX_HP := 420
 const BULLET_SPEED := 280.0
+const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
+const MINIBOSS_SCENE := preload("res://scenes/cave/miniboss.tscn")
+const MINION_ATTACK_WINDOW := 10.0
+const ARENA_RECT := Rect2(-540.0, -380.0, 1080.0, 760.0)
+const WAVE_PROFILES := ["north", "east", "south", "west"]
+const WAVE_MINION_TYPES := {
+	"north": "slime",
+	"east":  "bat",
+	"south": "fire",
+	"west":  "green_slime",
+}
 const PROJECTILE_SCENE := preload("res://scenes/projectile/projectile.tscn")
 const FIREBALL_TEXTURE := preload("res://assets/imported/fireball_sprites.png")
 const FIREBALL_REGIONS := [
@@ -22,6 +33,9 @@ const WALK_REGIONS := [
 const ATTACK_REGION := Rect2(320, 64, 64, 64)
 const ANIM_STEP := 0.18
 const ATTACK_POSE_TIME := 0.3
+const SFX_FIREBALL := preload("res://assets/sfx/enemies/warlock/fireball.wav")
+const SFX_BOX := preload("res://assets/sfx/enemies/warlock/box attack.mp3")
+const SFX_SUMMON := preload("res://assets/sfx/enemies/warlock/summon.mp3")
 
 var hp := MAX_HP
 var _phase_timer := 0.0
@@ -31,8 +45,13 @@ var _anim_index := 0
 var _attack_pose_timer := 0.0
 var _dead := false
 var _attack_index := 0
+var _invincible := false
+var _minions_alive := 0
+var _wave_index := 0
 
 signal defeated
+signal minion_wave_started
+signal minion_wave_cleared
 
 @onready var visual: Sprite2D = $Visual
 @onready var ray: RayCast2D = $RayCast2D
@@ -50,6 +69,7 @@ func _ready() -> void:
 	add_child(_aoe_warning)
 	_start_attack_cycle()
 	_start_aoe_loop()
+	_start_minion_cycle()
 
 func _process(delta: float) -> void:
 	_advance_anim(delta)
@@ -79,81 +99,77 @@ func _start_aoe_loop() -> void:
 			return
 		await _do_aoe()
 
+# ── Slime Cascade (north secondary) — globs rain from top in random columns ──
 func _attack_void_spiral() -> void:
-	if not _is_active() or get_parent() == null:
-		return
+	if not _is_active() or get_parent() == null: return
 	_show_attack_pose()
-	var volleys := 3 if _is_enraged() else 2
-	var count := 10 if _is_enraged() else 8
-	for volley in volleys:
-		for i in count:
-			var angle := (TAU / count) * i + _phase_timer + (volley * 0.24)
-			_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED, 15)
-		_phase_timer += 0.34
-		var still_active := await _wait(0.24)
-		if not still_active:
-			return
+	_play_sfx(SFX_BOX, 0.8)
+	var cols := 7 if _is_enraged() else 5
+	var xs: Array[float] = [-450.0, -300.0, -150.0, 0.0, 150.0, 300.0, 450.0]
+	xs.shuffle()
+	var active_cols := xs.slice(0, cols)
+	for x in active_cols:
+		_spawn_projectile(Vector2.DOWN, BULLET_SPEED * 0.68, 15, -1, Vector2(x, -500.0), true)
+	var still_active := await _wait(0.5)
+	if not still_active: return
+	# Second wave offset
+	xs.shuffle()
+	for x in xs.slice(0, cols - 1):
+		_spawn_projectile(Vector2.DOWN, BULLET_SPEED * 0.72, 14, -1, Vector2(x + 50.0, -500.0), true)
 
+# ── Nightmare Spiral (east secondary) — rotating bat-flock bursts with fireballs ──
 func _attack_prismatic_ring() -> void:
-	if not _is_active() or get_parent() == null:
-		return
+	if not _is_active() or get_parent() == null: return
 	_show_attack_pose()
-	var count := 16 if _is_enraged() else 12
-	for i in count:
-		var angle := (TAU / count) * i + _phase_timer
-		var color_index := i % FIREBALL_REGIONS.size()
-		_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED * 0.82, 17, color_index, global_position, true)
-	_phase_timer += 0.45
-	await _wait(0.34)
+	_play_sfx(SFX_FIREBALL, 0.9)
+	var bursts := 4 if _is_enraged() else 3
+	var per_burst := 6 if _is_enraged() else 5
+	for burst in bursts:
+		if not _is_active(): return
+		for i in per_burst:
+			var angle := _phase_timer + (TAU / per_burst) * i
+			var color_index := (burst + i) % FIREBALL_REGIONS.size()
+			_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED * 0.95, 17, color_index, global_position, true)
+		_phase_timer += 0.48
+		var still_active := await _wait(0.28)
+		if not still_active: return
 
+# ── Inferno Wheel (south secondary) — rotating fire bursts spinning faster each round ──
 func _attack_fan_bursts() -> void:
-	if not _is_active() or get_parent() == null:
-		return
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if not player:
-		return
-	var waves := 4 if _is_enraged() else 3
-	var shots := 7 if _is_enraged() else 5
-	var spread := deg_to_rad(52.0 if _is_enraged() else 40.0)
-	for wave in waves:
-		if not _is_active() or not is_instance_valid(player):
-			return
-		_show_attack_pose()
-		var base_dir: Vector2 = (player.global_position - global_position).normalized()
-		if base_dir == Vector2.ZERO:
-			base_dir = Vector2.DOWN
-		var base_angle := base_dir.angle()
-		for i in shots:
-			var t := 0.0 if shots == 1 else float(i) / float(shots - 1)
-			var angle := base_angle - spread * 0.5 + spread * t
-			var color_index := (wave + i) % FIREBALL_REGIONS.size()
-			_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED * 1.05, 16, color_index, global_position, true)
-		_spawn_projectile(base_dir.rotated((0.28 if wave % 2 == 0 else -0.28)), BULLET_SPEED * 0.9, 12)
-		var still_active := await _wait(0.38)
-		if not still_active:
-			return
-
-func _attack_orbit_burst() -> void:
-	if not _is_active() or get_parent() == null:
-		return
-	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if not player:
-		return
-	var count := 12 if _is_enraged() else 8
-	var radius := 58.0
+	if not _is_active() or get_parent() == null: return
 	_show_attack_pose()
-	for i in count:
-		if not _is_active() or not is_instance_valid(player):
-			return
-		var angle := (TAU / count) * i + _phase_timer
-		var spawn_pos := global_position + Vector2(cos(angle), sin(angle)) * radius
-		var dir: Vector2 = (player.global_position - spawn_pos).normalized()
-		if dir == Vector2.ZERO:
-			dir = Vector2(cos(angle), sin(angle))
-		var color_index := (i + 1) % FIREBALL_REGIONS.size()
-		_spawn_projectile(dir, BULLET_SPEED * 0.72, 18, color_index, spawn_pos, true)
-	_phase_timer += 0.35
-	await _wait(0.45)
+	_play_sfx(SFX_FIREBALL, 1.15)
+	var rounds := 5 if _is_enraged() else 4
+	var per_round := 5 if _is_enraged() else 4
+	for rnd in rounds:
+		if not _is_active(): return
+		for i in per_round:
+			var angle := _phase_timer + (TAU / per_round) * i
+			var color_index := (rnd + i) % FIREBALL_REGIONS.size()
+			_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED * 0.98, 16, color_index, global_position, true)
+		_phase_timer += PI / float(per_round)
+		var still_active := await _wait(0.22)
+		if not still_active: return
+
+# ── Petal Ring (west secondary) — dense ring with rotating safe gaps + fireballs ──
+func _attack_orbit_burst() -> void:
+	if not _is_active() or get_parent() == null: return
+	_show_attack_pose()
+	_play_sfx(SFX_FIREBALL, 0.7)
+	var total := 18 if _is_enraged() else 14
+	var gap := int(fmod(_phase_timer * total / TAU, total))
+	var gaps := 2 if not _is_enraged() else 1  # fewer safe spots when enraged
+	for i in total:
+		var is_gap := false
+		for g in gaps:
+			if i == (gap + g) % total:
+				is_gap = true
+		if is_gap: continue
+		var angle := (TAU / float(total)) * i + _phase_timer
+		var color_index := i % FIREBALL_REGIONS.size()
+		_spawn_projectile(Vector2(cos(angle), sin(angle)), BULLET_SPEED * 0.80, 18, color_index, global_position, true)
+	_phase_timer += 0.46
+	await _wait(0.38)
 
 func _spawn_projectile(direction: Vector2, speed: float, damage_amount := 15, fireball_index := -1, spawn_position := Vector2.ZERO, use_spawn_position := false) -> void:
 	if direction == Vector2.ZERO or get_parent() == null:
@@ -175,24 +191,110 @@ func _do_aoe() -> void:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if not player: return
-	_aoe_warning.global_position = player.global_position
+	var warn_pos := player.global_position
+	_aoe_warning.global_position = warn_pos
 	_aoe_warning.visible = true
 	var tree := get_tree()
 	if tree == null:
 		return
-	await tree.create_timer(1.2).timeout
+	await tree.create_timer(1.8).timeout
 	if not _is_active() or not is_instance_valid(player):
 		return
 	_show_attack_pose()
+	_play_sfx(SFX_BOX, 0.7)
 	_aoe_warning.visible = false
-	ray.target_position = ray.to_local(player.global_position)
-	ray.force_raycast_update()
-	var blocked: bool = ray.is_colliding() and ray.get_collider() != null and ray.get_collider().is_in_group("pillars")
-	if not blocked:
-		player.take_damage(35)
+	_aoe_land_shake()
+	# Only hit if player is still inside the warning box (±60 units)
+	var diff := player.global_position - warn_pos
+	if abs(diff.x) > 60.0 or abs(diff.y) > 60.0:
+		return
+	player.take_damage(18)
+
+func _aoe_land_shake() -> void:
+	var p := get_tree().get_first_node_in_group("player")
+	if not p:
+		return
+	var camera := p.get_node_or_null("Camera2D") as Camera2D
+	if not camera:
+		return
+	var t := camera.create_tween()
+	t.tween_property(camera, "offset", Vector2(randf_range(-9, 9), randf_range(-9, 9)), 0.05)
+	t.tween_property(camera, "offset", Vector2.ZERO, 0.18).set_trans(Tween.TRANS_SINE)
+
+func _start_minion_cycle() -> void:
+	await _wait(MINION_ATTACK_WINDOW)
+	while _is_active():
+		_invincible = true
+		minion_wave_started.emit()
+		visual.modulate = Color(0.6, 0.3, 1.0, 1.0)
+		_play_sfx(SFX_SUMMON, 1.0)
+		_summon_shake()
+		_spawn_minion_wave()
+		while _minions_alive > 0 and _is_active():
+			await get_tree().process_frame
+		if not _is_active(): return
+		_invincible = false
+		visual.modulate = Color.WHITE
+		minion_wave_cleared.emit()
+		await _wait(MINION_ATTACK_WINDOW)
+
+func _spawn_minion_wave() -> void:
+	if get_parent() == null: return
+	_minions_alive = 0
+	var profile: String = WAVE_PROFILES[_wave_index % WAVE_PROFILES.size()]
+	_wave_index += 1
+	var minion_type: String = WAVE_MINION_TYPES[profile]
+
+	# 1 mini boss at top-center
+	var boss := MINIBOSS_SCENE.instantiate() as Node2D
+	get_parent().add_child(boss)
+	boss.global_position = global_position + Vector2(0, -160)
+	boss.setup_profile(profile, ARENA_RECT)
+	boss.activate_encounter()
+	if boss.has_method("unlock_movement"):
+		boss.unlock_movement()
+	boss.add_to_group("warlock_minions")
+	boss.tree_exited.connect(_on_minion_died)
+	_minions_alive += 1
+
+	# 2 matching minions flanking
+	var minion_offsets: Array[Vector2] = [Vector2(-140, 80), Vector2(140, 80)]
+	for offset in minion_offsets:
+		var minion := ENEMY_SCENE.instantiate()
+		get_parent().add_child(minion)
+		minion.global_position = global_position + offset
+		if minion.has_method("set_minion_type"):
+			minion.set_minion_type(minion_type)
+		minion.add_to_group("warlock_minions")
+		minion.tree_exited.connect(_on_minion_died)
+		_minions_alive += 1
+
+func _summon_shake() -> void:
+	var p := get_tree().get_first_node_in_group("player")
+	if not p:
+		return
+	var camera := p.get_node_or_null("Camera2D") as Camera2D
+	if not camera:
+		return
+	var elapsed := 0.0
+	var duration := 0.45
+	var strength := 11.0
+	while elapsed < duration and _is_active():
+		var fade_amt := 1.0 - elapsed / duration
+		camera.offset = Vector2(
+			randf_range(-strength, strength),
+			randf_range(-strength, strength)
+		) * fade_amt
+		await get_tree().process_frame
+		elapsed += get_process_delta_time()
+	if is_instance_valid(camera):
+		camera.offset = Vector2.ZERO
+
+func _on_minion_died() -> void:
+	_minions_alive = max(0, _minions_alive - 1)
 
 func take_damage(amount: int) -> void:
-	if _dead:
+	if _dead or _invincible:
 		return
 	hp -= amount
 	if hp <= 0:
@@ -234,6 +336,19 @@ func _wait(seconds: float) -> bool:
 
 func _is_enraged() -> bool:
 	return hp <= MAX_HP * 0.5
+
+func _play_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
+	if stream == null or get_parent() == null:
+		return
+	var sfx := AudioStreamPlayer2D.new()
+	sfx.stream = stream
+	sfx.volume_db = -4.0
+	sfx.max_distance = 900.0
+	sfx.pitch_scale = pitch
+	get_parent().add_child(sfx)
+	sfx.global_position = global_position
+	sfx.finished.connect(sfx.queue_free)
+	sfx.play()
 
 func _is_active() -> bool:
 	return is_instance_valid(self) and is_inside_tree() and not is_queued_for_deletion() and not _dead

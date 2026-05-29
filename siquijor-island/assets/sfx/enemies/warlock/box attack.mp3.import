@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dg1yyuowei47c"
+path="res://.godot/imported/box attack.mp3-9d70178b4b87215154f2410c2b5c6cf7.mp3str"
+
+[deps]
+
+source_file="res://assets/sfx/enemies/warlock/box attack.mp3"
+dest_files=["res://.godot/imported/box attack.mp3-9d70178b4b87215154f2410c2b5c6cf7.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

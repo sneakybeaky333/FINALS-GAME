@@ -1,0 +1,41 @@
+{
+  "next_scene": "res://scenes/warlock/arena.tscn",
+  "clips": [
+    {
+      "video": "res://assets/video/cutscenes/warlock/1st part walk.ogv",
+      "speaker": "",
+      "voice": "",
+      "text": ""
+    },
+    {
+      "video": "res://assets/video/cutscenes/warlock/So you have finally gathered all the Relics.ogv",
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "So you have finally gathered all the Relics."
+    },
+    {
+      "video": "res://assets/video/cutscenes/warlock/Why does this sound like I just completed a side quests I didn't agree too.ogv",
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Why does this sound like I just completed a side quest I didn't agree to."
+    },
+    {
+      "video": "res://assets/video/cutscenes/warlock/You took longer than expected.ogv",
+      "speaker": "The Warlock",
+      "voice": "warlock",
+      "text": "You took longer than expected."
+    },
+    {
+      "video": "res://assets/video/cutscenes/warlock/Bro I was fighting for my life out here.ogv",
+      "speaker": "Barek",
+      "voice": "mc",
+      "text": "Bro I was fighting for my life out here."
+    },
+    {
+      "video": "res://assets/video/cutscenes/warlock/last part boss battle transition.ogv",
+      "speaker": "",
+      "voice": "",
+      "text": ""
+    }
+  ]
+}

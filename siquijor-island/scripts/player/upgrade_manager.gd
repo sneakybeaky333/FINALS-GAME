@@ -7,8 +7,8 @@ const UPGRADES := [
 	{ "id": "max_hp",            "category": "Defense",  "name": "Fortitude",         "desc": "+25 max HP and heal 25." },
 	{ "id": "move_speed",        "category": "Defense",  "name": "Fleet Foot",        "desc": "+30 movement speed." },
 	{ "id": "damage_reduction",  "category": "Defense",  "name": "Thick Skin",        "desc": "Take 20% less damage." },
-	{ "id": "gather_speed",      "category": "Utility",  "name": "Nimble Hands",      "desc": "Gathering respawns 50% faster." },
-	{ "id": "build_radius",      "category": "Utility",  "name": "Expand Territory",  "desc": "+100 build radius." },
+	{ "id": "life_drain",        "category": "Utility",  "name": "Life Drain",        "desc": "Killing enemies heals 3 HP." },
+	{ "id": "adrenaline",        "category": "Utility",  "name": "Adrenaline",        "desc": "+50% damage when below 30% HP." },
 	{ "id": "backpack_t2",       "category": "Utility",  "name": "Backpack T2",       "desc": "Inventory: 5 -> 10 slots." },
 	{ "id": "backpack_t3",       "category": "Utility",  "name": "Backpack T3",       "desc": "Inventory: 10 -> 25 slots." },
 ]
@@ -38,15 +38,10 @@ func apply(upgrade_id: String, player: Node) -> void:
 			player.SPEED += 30
 		"damage_reduction":
 			player.damage_reduction = min(player.damage_reduction + 0.2, 0.6)
-		"gather_speed":
-			var nodes := player.get_tree().get_nodes_in_group("resource_nodes")
-			for n in nodes:
-				n.respawn_time *= 0.5
-		"build_radius":
-			GameState.build_radius_bonus += 100.0
-			var bm := player.get_node_or_null("../BuildingManager")
-			if bm and bm.has_method("sync_radius_from_state"):
-				bm.sync_radius_from_state()
+		"life_drain":
+			player.life_drain = true
+		"adrenaline":
+			player.adrenaline = true
 		"backpack_t2":
 			player.get_node("Inventory").MAX_SLOTS = 10
 		"backpack_t3":

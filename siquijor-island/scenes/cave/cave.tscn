@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/cave/cave.gd" id="1_cave"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -6,50 +6,52 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="4_lvlup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="5_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/boss_intro_banner.tscn" id="6_bossintro"]
+[ext_resource type="FontFile" path="res://assets/fonts/Minecraft.ttf" id="7_font"]
 
 [sub_resource type="RectangleShape2D" id="Shape_altar"]
 size = Vector2(40, 40)
 
 [sub_resource type="RectangleShape2D" id="Shape_exit"]
-size = Vector2(48, 48)
+size = Vector2(120, 86)
 
 [sub_resource type="RectangleShape2D" id="Shape_wall_h"]
-size = Vector2(1120, 32)
+size = Vector2(1400, 32)
 
 [sub_resource type="RectangleShape2D" id="Shape_wall_v"]
-size = Vector2(32, 800)
+size = Vector2(32, 920)
 
 [node name="Cave" type="Node2D" unique_id=1044209530]
 script = ExtResource("1_cave")
 
 [node name="Background" type="Polygon2D" parent="." unique_id=16001000001]
-color = Color(0.12, 0.1, 0.15, 1)
-polygon = PackedVector2Array(-560, -400, 560, -400, 560, 400, -560, 400)
+z_index = -100
+color = Color(0.04, 0.03, 0.06, 1)
+polygon = PackedVector2Array(-3000, -3000, 3000, -3000, 3000, 3000, -3000, 3000)
 
 [node name="WallTop" type="StaticBody2D" parent="." unique_id=16001000010]
 collision_layer = 2
-position = Vector2(0, -416)
+position = Vector2(0, -476)
 
 [node name="WallTopShape" type="CollisionShape2D" parent="WallTop" unique_id=16001000011]
 shape = SubResource("Shape_wall_h")
 
 [node name="WallBottom" type="StaticBody2D" parent="." unique_id=16001000012]
 collision_layer = 2
-position = Vector2(0, 416)
+position = Vector2(0, 476)
 
 [node name="WallBottomShape" type="CollisionShape2D" parent="WallBottom" unique_id=16001000013]
 shape = SubResource("Shape_wall_h")
 
 [node name="WallLeft" type="StaticBody2D" parent="." unique_id=16001000014]
 collision_layer = 2
-position = Vector2(-576, 0)
+position = Vector2(-716, 0)
 
 [node name="WallLeftShape" type="CollisionShape2D" parent="WallLeft" unique_id=16001000015]
 shape = SubResource("Shape_wall_v")
 
 [node name="WallRight" type="StaticBody2D" parent="." unique_id=16001000016]
 collision_layer = 2
-position = Vector2(576, 0)
+position = Vector2(716, 0)
 
 [node name="WallRightShape" type="CollisionShape2D" parent="WallRight" unique_id=16001000017]
 shape = SubResource("Shape_wall_v")
@@ -71,35 +73,85 @@ scale = Vector2(2, 2)
 texture_filter = 1
 
 [node name="AltarLabel" type="Label" parent="Altar" unique_id=16001000009]
-position = Vector2(-40, -36)
+z_index = 20
+offset_left = -130.0
+offset_top = -92.0
+offset_right = 130.0
+offset_bottom = -44.0
+theme_override_colors/font_color = Color(1, 1, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 15
 text = "RELIC ALTAR"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ExitArea" type="Area2D" parent="." unique_id=16001000005]
-position = Vector2(0, 320)
+position = Vector2(0, 410)
 monitoring = false
 
 [node name="ExitShape" type="CollisionShape2D" parent="ExitArea" unique_id=16001000006]
 shape = SubResource("Shape_exit")
 
 [node name="Visual" type="Polygon2D" parent="ExitArea" unique_id=16001000007]
-color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+z_index = -5
+color = Color(0.035, 0.025, 0.045, 1)
+polygon = PackedVector2Array(-58, 30, -50, -2, -34, -30, 0, -44, 34, -30, 50, -2, 58, 30)
+
+[node name="ExitFrame" type="Polygon2D" parent="ExitArea"]
+z_index = -6
+color = Color(0.22, 0.2, 0.26, 1)
+polygon = PackedVector2Array(-72, 38, -64, -8, -42, -44, 0, -60, 42, -44, 64, -8, 72, 38, 54, 38, 45, 2, 28, -22, 0, -34, -28, -22, -45, 2, -54, 38)
+
+[node name="ExitGlow" type="Polygon2D" parent="ExitArea"]
+visible = false
+z_index = -7
+color = Color(0.32, 1, 0.72, 0.35)
+polygon = PackedVector2Array(-84, 46, -72, -16, -48, -56, 0, -76, 48, -56, 72, -16, 84, 46)
 
 [node name="ExitLabel" type="Label" parent="ExitArea" unique_id=16001000008]
-position = Vector2(-16, -36)
+visible = false
+z_index = 20
+offset_left = -64.0
+offset_top = -78.0
+offset_right = 64.0
+offset_bottom = -50.0
+theme_override_colors/font_color = Color(0.78, 1, 0.74, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 14
 text = "EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="EntranceDoor" type="Polygon2D" parent="." unique_id=16001000021]
-position = Vector2(0, 356)
-color = Color(0.5, 0.1, 0.1, 1)
-polygon = PackedVector2Array(-32, -8, 32, -8, 32, 8, -32, 8)
+z_index = -5
+position = Vector2(0, 456)
+color = Color(0.08, 0.05, 0.08, 1)
+polygon = PackedVector2Array(-72, 20, -60, -8, -38, -30, 0, -42, 38, -30, 60, -8, 72, 20)
 
 [node name="EntranceLabel" type="Label" parent="." unique_id=16001000022]
-position = Vector2(-40, 344)
+z_index = 20
+offset_left = -120.0
+offset_top = 432.0
+offset_right = 120.0
+offset_bottom = 486.0
+theme_override_colors/font_color = Color(1, 0.82, 0.4, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 13
 text = "Locked"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Player" parent="." instance=ExtResource("2_player") unique_id=16001000018]
-position = Vector2(0, 300)
+position = Vector2(0, 390)
 
 [node name="HUD" parent="." instance=ExtResource("3_hud") unique_id=16001000019]
 
